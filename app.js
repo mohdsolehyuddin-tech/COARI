@@ -925,7 +925,7 @@ function setupLyricsActionButtons(result) {
   });
 
   toolbar.append(copyButton, saveButton, shareButton);
-  result.insertAdjacentElement("afterend", toolbar);
+  result.insertAdjacentElement("beforebegin", toolbar);
   return toolbar;
 }
 
