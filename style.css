@@ -1,74 +1,423 @@
+
 /* COARI - AI CREATIVE STUDIO */
 *{box-sizing:border-box}
-:root{--bg:#101014;--surface:#191922;--surface2:#222231;--border:#303044;--text:#f5f4ff;--muted:#a5a4b8;--purple:#7657f6;--blue:#4b8cff}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{min-height:100vh}
-button{padding:11px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+
+:root{
+  --bg:#101014;
+  --surface:#191922;
+  --surface2:#222231;
+  --border:#303044;
+  --text:#f5f4ff;
+  --muted:#a5a4b8;
+  --purple:#7657f6;
+  --blue:#4b8cff;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button{
+  padding:11px 16px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface2);
+  color:var(--text);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
 button:active{transform:scale(.97)}
 button:disabled{opacity:.6;cursor:wait}
-button.active,button.primary{background:linear-gradient(120deg,#7657f6,#536fe8);border-color:transparent}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.topbar{height:70px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;background:#15151d;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
-.topbar button{width:42px;height:42px;padding:0;font-size:21px;border-radius:12px}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:14px}
-.brand h1{margin:0;font-size:22px;letter-spacing:1.5px;background:linear-gradient(120deg,#a58aff,#579bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand p{margin:0;font-size:11px;color:var(--muted)}
-.app-layout{display:flex;min-height:calc(100vh - 70px)}
-.main-content{flex:1;min-width:0;padding:18px}
-.sidebar{width:270px;flex-shrink:0;padding:20px 14px;background:#15151d;border-right:1px solid var(--border);overflow-y:auto}
-.sidebar h3{color:var(--muted);font-size:13px;margin:26px 8px 12px}
-#sidebarNewChat{width:100%;text-align:left;background:#252238;border-color:#51417d}
-#sidebarConversationList{display:flex;flex-direction:column;gap:7px}
-#sidebarConversationList button{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;background:transparent;border-color:transparent}
+button.active,button.primary{
+  background:linear-gradient(120deg,#7657f6,#536fe8);
+  border-color:transparent;
+}
+
+.topbar{
+  height:70px;
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#15151d;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+
+.topbar button{
+  width:42px;
+  height:42px;
+  padding:0;
+  font-size:21px;
+  border-radius:12px;
+  flex-shrink:0;
+}
+
+.brand{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  margin-right:auto;
+  margin-left:14px;
+}
+
+.brand h1{
+  margin:0;
+  font-size:22px;
+  letter-spacing:1.5px;
+  background:linear-gradient(120deg,#a58aff,#579bff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.brand p{
+  margin:0;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.app-layout{
+  display:flex;
+  min-height:calc(100vh - 70px);
+}
+
+.main-content{
+  flex:1;
+  min-width:0;
+  padding:0 18px 18px;
+}
+
+.sidebar{
+  width:270px;
+  flex-shrink:0;
+  padding:20px 14px;
+  background:#15151d;
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+}
+
+.sidebar h3{
+  color:var(--muted);
+  font-size:13px;
+  margin:26px 8px 12px;
+}
+
+#sidebarNewChat{
+  width:100%;
+  text-align:left;
+  background:#252238;
+  border-color:#51417d;
+}
+
+#sidebarConversationList{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+#sidebarConversationList button{
+  width:100%;
+  text-align:left;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-weight:400;
+  background:transparent;
+  border-color:transparent;
+}
+
 .conversation-row{display:flex;gap:5px}
 .conversation-row .conversation-open{flex:1;min-width:0}
 .conversation-row .conversation-delete{flex:0 0 auto;padding:8px}
-.tabs{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin}
+
+/* MENU TAB KEKAL DI ATAS */
+.tabs{
+  position:sticky;
+  top:70px;
+  z-index:40;
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  padding:12px 2px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  scrollbar-width:thin;
+}
+
 .tabs button{flex-shrink:0}
-.panel{display:none;background:var(--surface);padding:22px;border:1px solid var(--border);border-radius:18px}
+
+/* PANEL */
+.panel{
+  display:none;
+  background:var(--surface);
+  padding:22px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  margin-top:14px;
+}
+
 .panel.active{display:block}
 .panel h2{margin-top:0;font-size:22px}
 .panel p{color:var(--muted)}
-#chat.panel.active{display:flex;position:relative;flex-direction:column;min-height:calc(100vh - 155px);padding:18px}
-.chat-heading{padding-bottom:12px}
+
+/* CHAT */
+#chat.panel.active{
+  display:flex;
+  position:relative;
+  flex-direction:column;
+  height:calc(100dvh - 160px);
+  min-height:420px;
+  padding:18px;
+}
+
+.chat-heading{
+  flex-shrink:0;
+  padding-bottom:10px;
+}
+
 .chat-heading h2{margin-bottom:5px}
-.chat-log{display:flex;flex-direction:column;gap:14px;flex:1;min-height:300px;padding:12px 4px 20px;overflow-y:auto;overscroll-behavior:contain}
-.welcome-message{margin:auto;text-align:center;max-width:420px}
-.welcome-message h2{font-size:25px;background:linear-gradient(120deg,#a58aff,#579bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.chat-log{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  flex:1;
+  min-height:0;
+  padding:12px 4px 20px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scroll-behavior:smooth;
+}
+
+.welcome-message{
+  margin:auto;
+  text-align:center;
+  max-width:420px;
+}
+
+.welcome-message h2{
+  font-size:25px;
+  background:linear-gradient(120deg,#a58aff,#579bff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
 .welcome-message p{color:var(--muted)}
-.bubble{max-width:88%;width:fit-content;padding:13px 16px;margin:3px 0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
-.bubble.user{align-self:flex-end;background:#493078;color:#fff;border:1px solid #6846a5;border-radius:17px 17px 5px 17px}
-.bubble.bot{align-self:flex-start;background:transparent;color:#f5f3ff;border:0;border-radius:0;padding:13px 2px}
-.bubble .sender,.bubble .name,.message-name{display:none}
-.chat-composer{display:flex;align-items:center;gap:10px;padding:9px;background:#22222e;border:1px solid #414158;border-radius:16px;position:sticky;bottom:8px;z-index:2}
-.chat-composer input{flex:1;min-width:0;margin:0;padding:12px;border:0;background:transparent}
-.chat-composer button{width:43px;height:43px;padding:0;background:var(--purple);font-size:19px;border:0}
-.scroll-down-btn{display:none;position:absolute;z-index:5;left:50%;bottom:88px;transform:translateX(-50%);width:42px;height:42px;padding:0;border-radius:50%;background:#34304d;border:1px solid #7561bd;box-shadow:0 4px 16px #0008;font-size:23px;line-height:1}
+
+.bubble{
+  max-width:88%;
+  width:fit-content;
+  padding:13px 16px;
+  margin:3px 0;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:16px;
+}
+
+.bubble.user{
+  align-self:flex-end;
+  background:#493078;
+  color:#fff;
+  border:1px solid #6846a5;
+  border-radius:17px 17px 5px 17px;
+}
+
+.bubble.bot{
+  align-self:flex-start;
+  background:transparent;
+  color:#f5f3ff;
+  border:0;
+  border-radius:0;
+  padding:13px 2px;
+}
+
+.bubble .sender,
+.bubble .name,
+.message-name{display:none}
+
+/* RUANG MESEJ */
+.chat-composer{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px;
+  background:#22222e;
+  border:1px solid #414158;
+  border-radius:16px;
+  position:relative;
+  flex-shrink:0;
+  z-index:5;
+}
+
+.chat-composer input{
+  flex:1;
+  min-width:0;
+  margin:0;
+  padding:12px;
+  border:0;
+  background:transparent;
+}
+
+.chat-composer button{
+  width:43px;
+  height:43px;
+  padding:0;
+  background:var(--purple);
+  font-size:19px;
+  border:0;
+  flex-shrink:0;
+}
+
+#micBtn{
+  background:#34304d;
+  border:1px solid #7561bd;
+}
+
+#micBtn.recording{
+  background:#b52e54;
+  animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+  50%{opacity:.55}
+}
+
+/* BUTANG TURUN */
+.scroll-down-btn{
+  display:none;
+  position:absolute;
+  z-index:10;
+  left:50%;
+  bottom:95px;
+  transform:translateX(-50%);
+  width:42px;
+  height:42px;
+  padding:0;
+  border-radius:50%;
+  background:#34304d;
+  border:1px solid #7561bd;
+  box-shadow:0 4px 16px #0008;
+  font-size:23px;
+  line-height:1;
+}
+
 .scroll-down-btn.visible{display:block}
-.scroll-down-btn:active{transform:translateX(-50%) scale(.96)}
-.note{color:var(--muted);font-size:12px;text-align:center;margin-top:12px}
-input,textarea,select{width:100%;padding:13px 14px;margin:9px 0 16px;border:1px solid #3b3b52;border-radius:11px;background:#111119;color:var(--text);font-size:15px;font-family:inherit}
-textarea{min-height:120px;resize:vertical}
-label{display:block;color:#c9c7dc;font-size:14px;margin-top:12px}
-.project,.result{padding:16px;margin:12px 0;border-radius:13px;background:var(--surface2);border:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere}
-.project strong{display:block;margin-bottom:8px}
-.project-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.file-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.file-row span{flex:1;min-width:120px;overflow-wrap:anywhere}
-.empty{color:var(--muted);font-size:13px}
-hr{border:0;border-top:1px solid var(--border);margin:22px 0}
+
+.scroll-down-btn:active{
+  transform:translateX(-50%) scale(.96);
+}
+
+.note{
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+  margin:10px 0 0;
+  flex-shrink:0;
+}
+
+/* INPUT DAN PROJEK */
+input,textarea,select{
+  width:100%;
+  padding:13px 14px;
+  margin:9px 0 16px;
+  border:1px solid #3b3b52;
+  border-radius:11px;
+  background:#111119;
+  color:var(--text);
+  font-size:15px;
+  font-family:inherit;
+}
+
+textarea{
+  min-height:120px;
+  resize:vertical;
+}
+
+label{
+  display:block;
+  color:#c9c7dc;
+  font-size:14px;
+  margin-top:12px;
+}
+
+.project,.result{
+  padding:16px;
+  margin:12px 0;
+  border-radius:13px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.empty{
+  color:var(--muted);
+  font-size:13px;
+}
+
+hr{
+  border:0;
+  border-top:1px solid var(--border);
+  margin:22px 0;
+}
+
 .hidden{display:none!important}
-.account-actions{display:flex;gap:8px;flex-wrap:wrap}
-#authMessage{min-height:22px}
+
+/* IPHONE DAN SKRIN KECIL */
 @media(max-width:760px){
+
   .app-layout{display:block}
-  .sidebar{position:fixed;top:70px;left:0;bottom:0;z-index:30;width:280px;transform:translateX(-105%);transition:transform .25s ease;box-shadow:10px 0 30px #0005}
+
+  .sidebar{
+    position:fixed;
+    top:70px;
+    left:0;
+    bottom:0;
+    z-index:60;
+    width:280px;
+    transform:translateX(-105%);
+    transition:transform .25s ease;
+    box-shadow:10px 0 30px #0005;
+  }
+
   .sidebar.open{transform:translateX(0)}
-  .main-content{padding:12px}
-  .panel{padding:16px;border-radius:14px}
-  #chat.panel.active{min-height:calc(100vh - 145px);padding:13px}
+
+  .main-content{padding:0 10px 12px}
+
+  .tabs{
+    top:70px;
+    gap:7px;
+    padding:10px 2px;
+  }
+
+  .tabs button{
+    padding:10px 13px;
+    font-size:13px;
+  }
+
+  .panel{
+    padding:14px;
+    border-radius:14px;
+  }
+
+  #chat.panel.active{
+    height:calc(100dvh - 145px);
+    min-height:380px;
+    padding:13px;
+  }
+
   .bubble{max-width:90%}
   .brand p{display:none}
-  .tabs{gap:7px}
-  .tabs button{padding:10px 13px;font-size:13px}
 }
