@@ -451,3 +451,99 @@ hr {
   color: var(--text);
   line-height: 1.7;
 }
+/* ===== COARI CHAT DESIGN ===== */
+
+/* Susunan perbualan */
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Mesej pengguna - kotak ungu */
+.bubble.user {
+  align-self: flex-end;
+  width: fit-content;
+  max-width: 88%;
+  padding: 13px 16px;
+  margin: 3px 0;
+  background: #493078;
+  color: #ffffff;
+  border: 1px solid #6846a5;
+  border-radius: 17px 17px 5px 17px;
+  font-size: 16px;
+  line-height: 1.65;
+  box-shadow: none;
+}
+
+/* Jawapan COARI - tulisan sahaja */
+.bubble.bot {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 88%;
+  padding: 13px 2px;
+  margin: 3px 0;
+  background: transparent;
+  color: #f5f3ff;
+  border: none;
+  border-radius: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  box-shadow: none;
+}
+
+/* Hilangkan nama pengguna dan COARI jika ada */
+.bubble .sender,
+.bubble .name,
+.message-name {
+  display: none;
+}
+
+/* Mikrofon kecil */
+#micBtn,
+.mic-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+}
+/* ===== COARI CHAT FINAL OVERRIDE ===== */
+
+/* Mesej pengguna */
+.bubble.user {
+  background: #493078;
+  color: #ffffff;
+  border: none;
+  border-radius: 17px;
+  box-shadow: none;
+}
+
+/* Jawapan AI tanpa kotak */
+.bubble.bot {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Buang nama pada mesej */
+.bubble .sender,
+.bubble .name,
+.message-name {
+  display: none;
+}
+
+/* Mikrofon kecil */
+#micBtn,
+.mic-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  font-size: 15px;
+  padding: 0;
+}
