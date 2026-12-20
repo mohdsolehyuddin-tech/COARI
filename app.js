@@ -1100,6 +1100,18 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
     loadChatHistory();
   }, 0);
 });
+// FUNGSI LOG KELUAR COARI
+document.getElementById(“logout”)?.addEventListener(“click”, async () => {
+const { error } = await supabaseClient.auth.signOut();
+
+if (error) {
+alert(“Gagal log keluar: “ + error.message);
+return;
+}
+
+currentUser = null;
+alert(“Anda telah berjaya log keluar.”);
+});
 
 // =====================================
 // MULAKAN COARI
