@@ -1,0 +1,412 @@
+/* =================================
+   COARI - AI CREATIVE STUDIO
+   Original Dark Creative Interface
+================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #101014;
+  --surface: #191922;
+  --surface2: #222231;
+  --border: #303044;
+  --text: #f5f4ff;
+  --muted: #a5a4b8;
+  --purple: #7657f6;
+  --blue: #4b8cff;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+}
+
+/* TOP HEADER */
+
+.topbar {
+  height: 70px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #15151d;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 21px;
+  border-radius: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  margin-left: 14px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  background: linear-gradient(120deg, #a58aff, #579bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* GENERAL BUTTONS */
+
+button {
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button.active,
+button.primary {
+  background: linear-gradient(120deg, #7657f6, #536fe8);
+  border-color: transparent;
+}
+
+/* APP LAYOUT */
+
+.app-layout {
+  display: flex;
+  min-height: calc(100vh - 70px);
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 18px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  padding: 20px 14px;
+  background: #15151d;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.sidebar h3 {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 26px 8px 12px;
+}
+
+#sidebarNewChat {
+  width: 100%;
+  text-align: left;
+  background: #252238;
+  border-color: #51417d;
+}
+
+#sidebarConversationList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#sidebarConversationList button {
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  background: transparent;
+  border-color: transparent;
+}
+
+/* NAVIGATION TABS */
+
+.tabs {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  scrollbar-width: thin;
+}
+
+.tabs button {
+  flex-shrink: 0;
+}
+
+/* PANELS */
+
+.panel {
+  display: none;
+  background: var(--surface);
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.panel.active {
+  display: block;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.panel p {
+  color: var(--muted);
+}
+
+/* CHAT */
+
+#chat.panel.active {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 155px);
+  padding: 18px;
+}
+
+.chat-heading {
+  padding-bottom: 12px;
+}
+
+.chat-heading h2 {
+  margin-bottom: 5px;
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 300px;
+  padding: 12px 2px 20px;
+  overflow-y: auto;
+}
+
+.welcome-message {
+  margin: auto;
+  text-align: center;
+  max-width: 420px;
+}
+
+.welcome-message h2 {
+  font-size: 25px;
+  background: linear-gradient(120deg, #a58aff, #579bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome-message p {
+  color: var(--muted);
+}
+
+/* CHAT MESSAGES */
+
+.bubble {
+  padding: 13px 17px;
+  margin: 3px 0;
+  border-radius: 17px;
+  max-width: 85%;
+  width: fit-content;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bubble.user {
+  align-self: flex-end;
+  background: #42366e;
+  border-bottom-right-radius: 5px;
+  color: #fff;
+}
+
+.bubble.bot {
+  align-self: flex-start;
+  background: #252536;
+  border: 1px solid #35354b;
+  border-bottom-left-radius: 5px;
+}
+
+/* CHAT INPUT */
+
+.chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  background: #22222e;
+  border: 1px solid #414158;
+  border-radius: 16px;
+  position: sticky;
+  bottom: 8px;
+}
+
+.chat-composer input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: none;
+  background: transparent;
+}
+
+.chat-composer button {
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  background: var(--purple);
+  font-size: 19px;
+  border: none;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* INPUTS */
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 13px 14px;
+  margin: 9px 0 16px;
+  border: 1px solid #3b3b52;
+  border-radius: 11px;
+  background: #111119;
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  color: #c9c7dc;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+/* PROJECTS AND RESULTS */
+
+.project,
+.result {
+  padding: 16px;
+  margin: 12px 0;
+  border-radius: 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 22px 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* MOBILE DESIGN */
+
+@media (max-width: 760px) {
+
+  .app-layout {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    bottom: 0;
+    z-index: 30;
+    width: 280px;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    box-shadow: 10px 0 30px rgba(0,0,0,.3);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  #chat.panel.active {
+    min-height: calc(100vh - 145px);
+    padding: 13px;
+  }
+
+  .bubble {
+    max-width: 90%;
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  .tabs {
+    gap: 7px;
+  }
+
+  .tabs button {
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+}
