@@ -8,18 +8,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header class="topbar">
-  <button id="menuToggle" type="button">☰</button>
-  <div class="brand">
-    <h1>COARI</h1>
-    <p>AI Creative Studio</p>
-  </div>
-  <button id="newChatTop" type="button">＋</button>
+  <button id="menuToggle" type="button" aria-label="Buka menu">☰</button>
+  <div class="brand"><h1>COARI</h1><p>AI Creative Studio</p></div>
+  <button id="newChatTop" type="button" aria-label="Chat baharu">＋</button>
 </header>
 
 <div class="app-layout">
-
   <aside id="sidebar" class="sidebar">
     <button id="sidebarNewChat" type="button">＋ Chat Baharu</button>
     <h3>Sejarah Perbualan</h3>
@@ -27,63 +22,38 @@
   </aside>
 
   <main class="main-content">
-
-    <nav class="tabs">
-      <button class="tab active" data-tab="chat">AI Chat</button>
-      <button class="tab" data-tab="video">AI Video</button>
-      <button class="tab" data-tab="music">AI Music</button>
-      <button class="tab" data-tab="projects">Projek</button>
-      <button class="tab" data-tab="account">Akaun</button>
+    <nav class="tabs" aria-label="Menu COARI">
+      <button class="tab active" type="button" data-tab="chat">AI Chat</button>
+      <button class="tab" type="button" data-tab="video">AI Video</button>
+      <button class="tab" type="button" data-tab="music">AI Music</button>
+      <button class="tab" type="button" data-tab="projects">Projek</button>
+      <button class="tab" type="button" data-tab="account">Akaun</button>
     </nav>
 
     <section class="panel active" id="chat">
-      <div class="chat-heading">
-        <h2>COARI AI</h2>
-        <p>Tempat idea anda bermula.</p>
-      </div>
-
+      <div class="chat-heading"><h2>COARI AI</h2><p>Tempat idea anda bermula.</p></div>
       <div id="chatLog" class="chat-log">
-        <div class="welcome-message">
-          <h2>Hai! Saya COARI AI.</h2>
-          <p>Apa yang ingin anda hasilkan hari ini?</p>
-        </div>
+        <div class="welcome-message"><h2>Hai! Saya COARI AI.</h2><p>Log masuk untuk mula berbual dan menyimpan sejarah anda.</p></div>
       </div>
-
+      <button id="scrollDownBtn" class="scroll-down-btn" type="button" aria-label="Pergi ke mesej terkini">↓</button>
       <form id="chatForm" class="chat-composer">
-        <input id="chatInput" type="text"
-          placeholder="Tanya apa sahaja kepada COARI..."
-          autocomplete="off">
-        <button type="submit">➤</button>
+        <input id="chatInput" type="text" placeholder="Tanya apa sahaja kepada COARI..." autocomplete="off">
+        <button type="submit" aria-label="Hantar mesej">➤</button>
       </form>
-
       <p class="note">COARI AI boleh membantu anda mengembangkan idea.</p>
     </section>
 
     <section class="panel" id="video">
-      <h2>AI Video Studio</h2>
-      <p>Bina idea dan prompt video anda.</p>
-
-      <textarea id="videoPrompt"
-        placeholder="Ceritakan video yang anda mahu..."></textarea>
-
-      <button id="makeVideo" class="primary" type="button">
-        Bina Prompt Video
-      </button>
-
+      <h2>AI Video Studio</h2><p>Bina idea dan prompt video anda.</p>
+      <textarea id="videoPrompt" placeholder="Ceritakan video yang anda mahu..."></textarea>
+      <button id="makeVideo" class="primary" type="button">Bina Prompt Video</button>
       <div id="videoResult" class="result hidden"></div>
-
-      <p class="note">
-        Penjanaan video sebenar memerlukan sambungan perkhidmatan AI video.
-      </p>
+      <p class="note">Buat masa ini COARI menyimpan prompt video. Penjanaan video sebenar belum disambungkan.</p>
     </section>
 
     <section class="panel" id="music">
-      <h2>AI Music Studio</h2>
-      <p>Cipta idea lagu anda sendiri.</p>
-
-      <label for="songTitle">Tajuk lagu</label>
-      <input id="songTitle" placeholder="Contoh: Di Sebalik Wajah">
-
+      <h2>AI Music Studio</h2><p>Cipta idea lagu anda sendiri.</p>
+      <label for="songTitle">Tajuk lagu</label><input id="songTitle" placeholder="Contoh: Di Sebalik Wajah">
       <label for="songStyle">Gaya muzik</label>
       <select id="songStyle">
         <option value="Malay rock ballad">Malay Rock Ballad</option>
@@ -94,7 +64,6 @@
         <option value="Acoustic">Acoustic</option>
         <option value="Other">Lain-lain</option>
       </select>
-
       <label for="songMood">Suasana lagu</label>
       <select id="songMood">
         <option value="Emotional">Emosi dan menyentuh hati</option>
@@ -103,79 +72,46 @@
         <option value="Romantic">Romantik</option>
         <option value="Spiritual">Kerohanian secara tersirat</option>
       </select>
-
-      <label for="songIdea">Idea atau cerita lagu</label>
-      <textarea id="songIdea"
-        placeholder="Ceritakan kisah atau mesej lagu..."></textarea>
-
-      <button id="createLyrics" class="primary" type="button">
-        Bina Lirik Lagu
-      </button>
-
+      <label for="songIdea">Idea atau cerita lagu</label><textarea id="songIdea" placeholder="Ceritakan kisah atau mesej lagu..."></textarea>
+      <button id="createLyrics" class="primary" type="button">Bina Lirik Lagu</button>
       <div id="lyricsResult" class="result hidden"></div>
-
-      <p class="note">
-        Penjanaan audio lagu akan disambungkan pada peringkat seterusnya.
-      </p>
+      <p class="note">Penjanaan audio lagu akan disambungkan pada peringkat seterusnya.</p>
     </section>
 
     <section class="panel" id="projects">
       <h2>Projek Saya</h2>
-
-      <button id="showNewProject" class="primary" type="button">
-        + Projek Baharu
-      </button>
-
+      <button id="showNewProject" class="primary" type="button">＋ Projek Baharu</button>
       <div id="newProjectForm" class="hidden">
         <h3>Cipta Projek Baharu</h3>
-
-        <input id="newProjectTitle"
-          placeholder="Nama projek">
-
-        <textarea id="newProjectBody"
-          placeholder="Penerangan projek..."></textarea>
-
-        <button id="saveNewProject" class="primary" type="button">
-          Simpan Projek
-        </button>
-
+        <input id="newProjectTitle" placeholder="Nama projek">
+        <textarea id="newProjectBody" placeholder="Penerangan projek..."></textarea>
+        <button id="saveNewProject" class="primary" type="button">Simpan Projek</button>
         <button id="cancelNewProject" type="button">Batal</button>
       </div>
-
       <hr>
-
       <label for="projectSort">Susun projek:</label>
-
       <select id="projectSort">
-        <option value="newest">Terbaru</option>
-        <option value="oldest">Terlama</option>
-        <option value="az">A–Z</option>
+        <option value="newest">Terbaru</option><option value="oldest">Terlama</option><option value="az">A–Z</option>
       </select>
-
       <div id="projectList"></div>
     </section>
 
     <section class="panel" id="account">
       <h2>Akaun COARI</h2>
-
-      <input id="email" type="email"
-        placeholder="Alamat email">
-
-      <input id="password" type="password"
-        placeholder="Kata laluan">
-
-      <button type="button" id="signup">Daftar Akaun</button>
-      <button type="button" id="login">Log Masuk</button>
-      <button type="button" id="logout">Log Keluar</button>
-
-      <p id="authMessage"></p>
+      <input id="email" type="email" placeholder="Alamat email" autocomplete="email">
+      <input id="password" type="password" placeholder="Kata laluan" autocomplete="current-password">
+      <div class="account-actions">
+        <button type="button" id="signup">Daftar Akaun</button>
+        <button type="button" id="login" class="primary">Log Masuk</button>
+        <button type="button" id="logout">Log Keluar</button>
+      </div>
+      <p id="authMessage" role="status"></p>
     </section>
-
   </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
-
+<script src="app.js" defer></script>
 </body>
 </html>
+
