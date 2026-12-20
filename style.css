@@ -435,3 +435,19 @@ hr {
   gap: 4px;
   padding: 12px 4px 20px;
 }
+/* COARI CHAT - REMOVE MESSAGE BOX */
+
+.bubble,
+.bubble.user,
+.bubble.bot {
+  width: 100%;
+  max-width: 100%;
+  padding: 14px 8px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  line-height: 1.7;
+}
