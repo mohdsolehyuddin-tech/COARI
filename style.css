@@ -410,3 +410,28 @@ hr {
     font-size: 13px;
   }
 }
+/* COARI CHAT - CLEAN STYLE */
+
+.bubble {
+  max-width: 100%;
+  width: 100%;
+  padding: 14px 8px;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  line-height: 1.7;
+}
+
+.bubble.user,
+.bubble.bot {
+  align-self: stretch;
+  background: transparent;
+  border: none;
+  color: var(--text);
+}
+
+.chat-log {
+  gap: 4px;
+  padding: 12px 4px 20px;
+}
