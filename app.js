@@ -771,7 +771,7 @@ $("sidebarNewChat")?.addEventListener("click", createNewConversation);
 
 
 
-async function askCOARI(messages) {
+async function askCOARI(messages, onToken) {
   const COARI_WORKER_URL =
     "https://coari-ai-new.coari-studio.workers.dev";
 
@@ -783,27 +783,97 @@ async function askCOARI(messages) {
     body: JSON.stringify({ messages })
   });
 
-  const data = await response.json();
-
   if (!response.ok) {
-    throw new Error(data.error || "COARI AI gagal menjawab.");
+    let errorMessage = "COARI AI gagal menjawab.";
+
+    try {
+      const errorData = await response.json();
+      errorMessage = errorData.error || errorMessage;
+    } catch (_) {}
+
+    throw new Error(errorMessage);
   }
 
-  const answer =
-    data.response ||
-    data.text ||
-    data.message ||
-    "";
+  if (!response.body) {
+    throw new Error("Streaming tidak tersedia pada pelayar ini.");
+  }
 
-  if (!answer) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  let buffer = "";
+  let fullAnswer = "";
+
+  function processEvent(eventText) {
+    const lines = eventText.split(/\r?\n/);
+
+    for (const line of lines) {
+      if (!line.startsWith("data:")) continue;
+
+      const rawData = line.slice(5).trim();
+
+      if (!rawData || rawData === "[DONE]") continue;
+
+      let payload;
+
+      try {
+        payload = JSON.parse(rawData);
+      } catch (_) {
+        continue;
+      }
+
+      if (payload.error) {
+        throw new Error(payload.error);
+      }
+
+      const chunk =
+        payload.response ||
+        payload.choices?.[0]?.delta?.content ||
+        payload.choices?.[0]?.message?.content ||
+        "";
+
+      if (typeof chunk === "string" && chunk) {
+        fullAnswer += chunk;
+
+        if (typeof onToken === "function") {
+          onToken(chunk);
+        }
+      }
+    }
+  }
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || "";
+
+      for (const eventText of events) {
+        processEvent(eventText);
+      }
+    }
+
+    buffer += decoder.decode();
+
+    if (buffer.trim()) {
+      processEvent(buffer);
+    }
+
+  } finally {
+    reader.releaseLock();
+  }
+
+  if (!fullAnswer) {
     throw new Error("COARI AI tidak memberikan jawapan.");
   }
 
-  return answer;
+  return fullAnswer;
 }
-
-
-
 
 
 $("chatForm")?.addEventListener("submit", async (event) => {
@@ -836,6 +906,8 @@ $("chatForm")?.addEventListener("submit", async (event) => {
 
   addChatMessage("user", userText);
 
+  let streamingBubble = null;
+
   try {
     if (!activeConversationId) {
       const title = userText.length > 45
@@ -863,9 +935,26 @@ $("chatForm")?.addEventListener("submit", async (event) => {
 
     if (historyError) throw historyError;
 
-    const answer = await askCOARI(history || [
-      { role: "user", content: userText }
-    ]);
+    streamingBubble = document.createElement("div");
+    streamingBubble.className = "bubble bot";
+    streamingBubble.textContent = "";
+
+    $("chatLog")?.appendChild(streamingBubble);
+    scrollChatToBottom();
+
+    const answer = await askCOARI(
+      history || [
+        { role: "user", content: userText }
+      ],
+      (chunk) => {
+        streamingBubble.textContent += chunk;
+        scrollChatToBottom();
+        updateScrollDownButton();
+      }
+    );
+
+    streamingBubble.remove();
+    streamingBubble = null;
 
     addChatMessage("assistant", answer);
 
@@ -875,18 +964,27 @@ $("chatForm")?.addEventListener("submit", async (event) => {
   } catch (error) {
     console.error("COARI AI error:", error);
 
+    streamingBubble?.remove();
+    streamingBubble = null;
+
     addChatMessage(
       "assistant",
       "Maaf, COARI menghadapi masalah ketika memproses permintaan ini. Sila cuba sekali lagi."
     );
 
     alert("Ralat AI Chat: " + (error.message || error));
+
   } finally {
     isSending = false;
     updateComposer();
     input.focus();
   }
 });
+
+
+
+
+
 
 /* =========================================
    16. PROJECTS DATABASE
