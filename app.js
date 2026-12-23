@@ -97,9 +97,23 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
-document.getElementById("profileBtn")?.addEventListener("click", () => {
-  openTab("account");
+
+document.getElementById("profileBtn")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  const image = document.getElementById("profileImage");
+  const overlay = document.getElementById("profilePreviewOverlay");
+  const preview = document.getElementById("profilePreviewImage");
+
+  const imageUrl = image?.getAttribute("src");
+
+  if (!imageUrl || !overlay || !preview) return;
+
+  preview.src = imageUrl;
+  overlay.classList.add("active");
 });
+
 
 $("menuToggle")?.addEventListener("click", () => {
   $("sidebar")?.classList.toggle("open");
