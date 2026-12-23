@@ -1793,3 +1793,27 @@ window.addEventListener("beforeunload", () => {
     loadProfilePhoto(data.session?.user || null);
   });
 })();
+
+/* COARI — ENLARGE PROFILE PHOTO */
+
+(function () {
+  const profileImage = document.getElementById("profileImage");
+  const overlay = document.getElementById("profilePreviewOverlay");
+  const previewImage = document.getElementById("profilePreviewImage");
+
+  if (!profileImage || !overlay || !previewImage) return;
+
+  profileImage.addEventListener("click", function (event) {
+    event.stopPropagation();
+
+    if (!profileImage.src || !profileImage.getAttribute("src")) return;
+
+    previewImage.src = profileImage.src;
+    overlay.classList.add("active");
+  });
+
+  overlay.addEventListener("click", function () {
+    overlay.classList.remove("active");
+    previewImage.src = "";
+  });
+})();
