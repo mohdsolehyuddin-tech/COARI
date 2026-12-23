@@ -1300,3 +1300,33 @@ hr {
 /* =========================================
    END COARI FULL STYLE V2
 ========================================= */
+/* COARI — PROFILE IMAGE PREVIEW */
+
+#profileImage {
+  cursor: zoom-in;
+}
+
+.profile-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.profile-preview-overlay.active {
+  display: flex;
+}
+
+#profilePreviewImage {
+  width: min(85vw, 420px);
+  height: min(85vw, 420px);
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 2px solid #a000ff;
+  box-shadow: 0 0 25px #8b00ff;
+}
