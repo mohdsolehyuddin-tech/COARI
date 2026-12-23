@@ -18,10 +18,29 @@
     <p>AI Creative Studio</p>
   </div>
 
-<div class="topbar-actions">
-  <button id="profileBtn" type="button" aria-label="Profil">♙</button>
-  <button id="newChatTop" type="button" aria-label="Chat baharu">＋</button>
-</div>
+  <div class="topbar-actions">
+
+    <div class="profile-avatar-wrap">
+
+      <button id="profileBtn" type="button" aria-label="Profil">
+        <img id="profileImage" src="" alt="Profil">
+        <span id="profilePlaceholder">♙</span>
+      </button>
+
+      <label for="profileUpload" class="profile-add-btn">+</label>
+
+      <input
+        id="profileUpload"
+        type="file"
+        accept="image/*"
+        hidden
+      >
+
+    </div>
+
+    <button id="newChatTop" type="button" aria-label="Chat baharu">＋</button>
+
+  </div>
 </header>
 
 <div class="app-layout">
@@ -33,13 +52,14 @@
   </aside>
 
   <main class="main-content">
-<nav class="tabs">
-  <button class="tab active" type="button" data-tab="chat">AI Chat</button>
-  <button class="tab" type="button" data-tab="video">AI Video</button>
-  <button class="tab" type="button" data-tab="music">AI Music</button>
-  <button class="tab" type="button" data-tab="editor">AI Editor</button>
-  <button class="tab" type="button" data-tab="projects">Projek</button>
-</nav>
+
+    <nav class="tabs">
+      <button class="tab active" type="button" data-tab="chat">AI Chat</button>
+      <button class="tab" type="button" data-tab="video">AI Video</button>
+      <button class="tab" type="button" data-tab="music">AI Music</button>
+      <button class="tab" type="button" data-tab="editor">AI Editor</button>
+      <button class="tab" type="button" data-tab="projects">Projek</button>
+    </nav>
 
     <!-- AI CHAT -->
     <section class="panel active" id="chat">
