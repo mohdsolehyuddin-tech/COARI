@@ -1,8 +1,9 @@
 
 /* =========================================
    COARI — AI CREATIVE STUDIO
-   NEON PURPLE / BLUE
-   CLEAN RESPONSIVE DESIGN
+   FULL STYLE V2
+   NEON PURPLE / BLUE / CYAN
+   RESPONSIVE MOBILE & DESKTOP
 ========================================= */
 
 * {
@@ -15,9 +16,12 @@
   --surface: #171027;
   --surface2: #211832;
   --border: #49336f;
+
   --purple: #a000ff;
   --purple2: #6500ff;
   --blue: #087cff;
+  --cyan: #00dfff;
+
   --text: #f7f3ff;
   --muted: #b9b0ca;
 }
@@ -87,7 +91,7 @@ button.active,
   z-index: 1000;
 }
 
-.topbar button {
+.topbar > button {
   width: 40px;
   height: 40px;
   padding: 0;
@@ -116,6 +120,123 @@ button.active,
 
 .brand p {
   display: none;
+}
+
+/* =========================================
+   HEADER ACTIONS
+========================================= */
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#profileBtn,
+#newChatTop {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #b98cff;
+  font-size: 23px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+#newChatTop {
+  color: var(--cyan);
+}
+
+.topbar-actions button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+}
+
+/* =========================================
+   PROFILE AVATAR
+========================================= */
+
+.profile-avatar-wrap {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+}
+
+#profileBtn {
+  position: relative;
+  width: 42px !important;
+  height: 42px !important;
+  padding: 2px !important;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  background: linear-gradient(
+    135deg,
+    #00dfff,
+    #7625ff,
+    #e000f5
+  ) !important;
+  border: 2px solid #9d5cff !important;
+  box-shadow:
+    0 0 8px #8b00ff,
+    0 0 14px #087cff88 !important;
+}
+
+#profileImage {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: none;
+}
+
+#profilePlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #211432;
+  color: #d8b8ff;
+  font-size: 22px;
+}
+
+.profile-add-btn {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 5;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00dfff, #7625ff) !important;
+  border: 2px solid #080311;
+  color: white !important;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 8px #087cff;
+}
+
+#profileUpload {
+  display: none !important;
 }
 
 /* =========================================
@@ -257,7 +378,7 @@ button.active,
 }
 
 /* =========================================
-   AI CHAT
+   AI CHAT PANEL
 ========================================= */
 
 #chat.panel.active {
@@ -393,7 +514,54 @@ button.active,
 }
 
 /* =========================================
-   CHAT COMPOSER — SLIM VERSION
+   CHATGPT STYLE ACTION ICONS
+========================================= */
+
+.coari-action-btn {
+  width: 17px !important;
+  height: 24px !important;
+  padding: 2px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.coari-action-btn svg {
+  width: 18px !important;
+  height: 16px !important;
+  display: block;
+}
+
+.coari-action-btn:active {
+  transform: scale(.92);
+}
+
+.coari-action-btn.active {
+  opacity: 1 !important;
+  transform: scale(1.12);
+}
+
+.coari-action-btn[data-action="like"].active svg path {
+  stroke: #22d3ee !important;
+  fill: #22d3ee !important;
+  fill-opacity: .25;
+  filter: drop-shadow(0 0 5px #22d3ee);
+}
+
+.coari-action-btn[data-action="dislike"].active svg path {
+  stroke: #a855f7 !important;
+  fill: #a855f7 !important;
+  fill-opacity: .25;
+  filter: drop-shadow(0 0 5px #a855f7);
+}
+
+/* =========================================
+   CHAT COMPOSER
 ========================================= */
 
 .chat-composer,
@@ -401,18 +569,18 @@ button.active,
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 5px;
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: 54px;
+  min-height: 42px;
   height: auto;
   margin: 8px 0 0;
-  padding: 5px 7px;
+  padding: 3px 7px;
   background: linear-gradient(110deg, #211832, #171027);
   border: 2px solid #a020ff;
-  border-radius: 35px;
+  border-radius: 24px;
   box-shadow: 0 0 12px #a020ff55;
 }
 
@@ -423,11 +591,12 @@ button.active,
   flex: 1 1 0;
   width: 0;
   min-width: 0;
-  min-height: 38px;
+  min-height: 26px;
   max-height: 150px;
-  height: 38px;
+  height: 30px;
   margin: 0;
-  padding: 8px 6px;
+  padding: 3px 4px;
+  align-self: flex-end;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -436,12 +605,11 @@ button.active,
   color: white;
   font-family: inherit;
   font-size: 16px;
-  line-height: 22px;
+  line-height: 20px;
   resize: none;
   overflow-y: auto;
   overflow-wrap: break-word;
   white-space: pre-wrap;
-  box-sizing: border-box;
 }
 
 .chat-composer #chatInput::placeholder {
@@ -452,17 +620,17 @@ button.active,
 /* Plus button */
 
 .chat-composer #attachBtn {
-  align-self: center;
-  flex: 0 0 36px;
-  width: 36px;
-  min-width: 36px;
-  height: 38px;
+  align-self: flex-end;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
   margin: 0;
-  padding: 0 5px 0 0;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 0;
+  border: none;
   border-right: 1px solid #71627f;
   border-radius: 0;
   background: transparent;
@@ -472,7 +640,7 @@ button.active,
 
 .chat-composer #attachBtn::before {
   content: "+";
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 300;
   line-height: 1;
   color: white;
@@ -482,20 +650,21 @@ button.active,
 
 .chat-composer #cameraControl,
 .chat-composer #micBtn {
-  align-self: center;
-  flex: 0 0 38px;
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
+  align-self: flex-end;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
   margin: 0;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 13px;
+  border-radius: 10px;
   color: white;
-  background: #171126;
-  border: 1.5px solid #8424ff;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .chat-composer #cameraControl {
@@ -524,21 +693,21 @@ button.active,
 
 .chat-composer #voiceBtn,
 .chat-composer .voice-button {
-  align-self: center;
-  flex: 0 0 38px;
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
+  align-self: flex-end;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
   margin: 0;
   padding: 0;
-  border: 1px solid #277bff;
-  border-radius: 13px;
+  border: none;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #101c45, #251044);
+  background: transparent;
   color: #35dfff;
-  box-shadow: 0 0 8px #087cff55;
+  box-shadow: none;
 }
 
 .chat-composer #voiceBtn svg,
@@ -551,50 +720,49 @@ button.active,
 
 .chat-composer #sendBtn,
 .chat-composer .send-button {
-  align-self: center;
-  flex: 0 0 38px;
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
+  align-self: flex-end;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
   margin: 0;
   padding: 0;
-  border: 1px solid #00dfff;
-  border-radius: 13px;
+  border: 1px solid #398bff;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(
-    115deg,
-    #00dfff 0%,
-    #1265ff 42%,
-    #7625ff 72%,
-    #e000f5 100%
+    135deg,
+    #8b00ff,
+    #4b00ff,
+    #006eff
   );
   color: white;
   font-size: 0;
   box-shadow:
-    0 0 8px #00dfff66,
-    0 0 12px #d000ff44;
+    0 0 10px #7900ff,
+    0 0 16px #006eff99;
 }
 
 .chat-composer #sendBtn::before,
 .chat-composer .send-button::before {
   content: "→";
   display: block;
-  font-size: 26px;
+  font-size: 25px;
   line-height: 1;
   font-weight: 400;
   color: white;
 }
 
-/* Hidden controls */
+/* Hide controls */
 
 .hidden,
 .chat-composer .hidden {
   display: none !important;
 }
 
-/* Composer touch effect */
+/* Composer touch */
 
 #chatForm button:active,
 #chatForm #cameraControl:active {
@@ -805,6 +973,31 @@ hr {
 }
 
 /* =========================================
+   HIDDEN FILE INPUTS
+========================================= */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+#chatForm input[type="file"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* =========================================
    TABLET AND MOBILE
 ========================================= */
 
@@ -825,7 +1018,7 @@ hr {
     padding: 0 16px;
   }
 
-  .topbar button {
+  .topbar > button {
     width: 37px;
     height: 37px;
     font-size: 19px;
@@ -856,10 +1049,13 @@ hr {
   }
 
   .main-content {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 65px);
     padding: 8px 10px;
   }
 
-  /* Tabs */
+  /* Mobile tabs */
 
   .tabs {
     top: 65px;
@@ -875,14 +1071,16 @@ hr {
     border-radius: 12px;
   }
 
-  /* Chat panel */
+  /* Mobile chat panel */
 
   #chat.panel.active {
     margin: 2px 0 8px;
     padding: 14px;
     border-radius: 19px;
-    min-height: calc(100dvh - 155px);
-    height: auto;
+    height: calc(100dvh - 145px);
+    min-height: 0;
+    overflow: hidden;
+    flex: 0 0 auto;
   }
 
   .chat-heading {
@@ -897,15 +1095,16 @@ hr {
     font-size: 13px;
   }
 
-  /* Chat messages */
+  /* Mobile chat messages */
 
   .chat-log,
   #chatLog {
-    flex: 1 1 auto;
-    min-height: 40vh;
+    flex: 1 1 0;
+    min-height: 0;
     max-height: none;
     gap: 8px;
     padding: 3px 0 7px;
+    overflow-y: auto;
   }
 
   .welcome-message {
@@ -927,7 +1126,7 @@ hr {
     font-size: 13px;
   }
 
-  /* Message action buttons */
+  /* Mobile message actions */
 
   .message-actions,
   .chat-actions {
@@ -945,36 +1144,37 @@ hr {
     border-radius: 9px;
   }
 
-  /* Slim composer on mobile */
+  /* Mobile composer */
 
   .chat-composer,
   #chatForm.chat-composer {
-    min-height: 52px;
+    min-height: 42px;
     height: auto;
-    padding: 4px 6px;
+    padding: 3px 6px;
     gap: 4px;
-    border-radius: 32px;
+    border-radius: 24px;
     margin-top: 8px;
+    flex: 0 0 auto;
   }
 
   .chat-composer #chatInput {
-    min-height: 38px;
+    min-height: 26px;
     max-height: 150px;
-    height: 38px;
+    height: 30px;
     font-size: 16px;
-    padding: 8px 4px;
-    line-height: 22px;
+    padding: 3px 4px;
+    line-height: 20px;
   }
 
   .chat-composer #attachBtn {
-    flex-basis: 34px;
-    width: 34px;
-    min-width: 34px;
-    height: 36px;
+    flex-basis: 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 33px;
   }
 
   .chat-composer #attachBtn::before {
-    font-size: 28px;
+    font-size: 27px;
   }
 
   .chat-composer #cameraControl,
@@ -983,11 +1183,11 @@ hr {
   .chat-composer .voice-button,
   .chat-composer #sendBtn,
   .chat-composer .send-button {
-    flex-basis: 36px;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    border-radius: 12px;
+    flex-basis: 33px;
+    width: 33px;
+    min-width: 33px;
+    height: 33px;
+    border-radius: 10px;
   }
 
   .chat-composer #cameraControl svg,
@@ -1004,7 +1204,7 @@ hr {
 
   .chat-composer #sendBtn::before,
   .chat-composer .send-button::before {
-    font-size: 25px;
+    font-size: 24px;
   }
 
   .note {
@@ -1013,7 +1213,7 @@ hr {
     margin-bottom: 3px;
   }
 
-  /* Other panels */
+  /* Other mobile panels */
 
   .panel {
     padding: 14px;
@@ -1029,6 +1229,19 @@ hr {
   select {
     font-size: 16px;
     padding: 10px;
+  }
+
+  /* Keep profile avatar size */
+
+  .profile-avatar-wrap {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  #profileBtn {
+    width: 42px !important;
+    height: 42px !important;
   }
 }
 
@@ -1056,13 +1269,13 @@ hr {
   .chat-composer,
   #chatForm.chat-composer {
     gap: 3px;
-    padding: 4px 5px;
+    padding: 3px 5px;
   }
 
   .chat-composer #attachBtn {
-    flex-basis: 31px;
-    width: 31px;
-    min-width: 31px;
+    flex-basis: 30px;
+    width: 30px;
+    min-width: 30px;
   }
 
   .chat-composer #cameraControl,
@@ -1071,10 +1284,10 @@ hr {
   .chat-composer .voice-button,
   .chat-composer #sendBtn,
   .chat-composer .send-button {
-    flex-basis: 34px;
-    width: 34px;
-    min-width: 34px;
-    height: 35px;
+    flex-basis: 31px;
+    width: 31px;
+    min-width: 31px;
+    height: 32px;
   }
 
   .chat-composer #chatInput {
@@ -1085,247 +1298,5 @@ hr {
 }
 
 /* =========================================
-   HIDDEN FILE INPUTS
+   END COARI FULL STYLE V2
 ========================================= */
-
-.visually-hidden {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  clip-path: inset(50%) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-#chatForm input[type="file"] {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* =========================================
-   END COARI STYLE
-========================================= */
-
-
-/* COARI — EXTRA SLIM CHAT BAR */
-
-#chatForm.chat-composer {
-  min-height: 38px !important;
-  height: auto !important;
-  padding: 2px 7px !important;
-  gap: 4px !important;
-  border-radius: 22px !important;
-}
-
-/* Ruang menaip lebih nipis */
-#chatInput {
-  min-height: 26px !important;
-  padding: 3px 3px !important;
-  line-height: 18px !important;
-  font-size: 13px !important;
-}
-
-/* Kamera, mic dan voice tanpa kotak */
-#chatForm #attachBtn,
-#chatForm #cameraControl,
-#chatForm #micBtn,
-#chatForm #voiceBtn {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Butang hantar kekalkan kotak dan warna asal */
-#chatForm #sendBtn {
-  border: initial;
-  background: initial;
-  box-shadow: initial;
-  border-radius: initial;
-}
-
-/* Kekalkan fungsi sembunyi */
-#chatForm .hidden {
-  display: none !important;
-}
-
-
-/* COARI — CHATGPT STYLE COMPOSER */
-
-#chatForm.chat-composer {
-  align-items: flex-end !important;
-  padding-top: 3px !important;
-  padding-bottom: 3px !important;
-  gap: 5px !important;
-}
-
-#chatInput {
-  min-height: 26px !important;
-  padding: 2px 3px !important;
-  line-height: 18px !important;
-  font-size: 16px !important;
-  margin: 0 !important;
-  align-self: flex-end !important;
-}
-
-/* Semua butang kekal di bawah */
-#chatForm #attachBtn,
-#chatForm #cameraControl,
-#chatForm #micBtn,
-#chatForm #voiceBtn,
-#chatForm #sendBtn {
-  align-self: flex-end !important;
-  flex-shrink: 0 !important;
-}
-
-/* Ikon tanpa kotak */
-#chatForm #attachBtn,
-#chatForm #cameraControl,
-#chatForm #micBtn,
-#chatForm #voiceBtn {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-/* COARI — NEON PURPLE BLUE SEND */
-
-#chatForm #sendBtn {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  padding: 0 !important;
-  background: linear-gradient(
-    135deg,
-    #8b00ff,
-    #4b00ff,
-    #006eff
-  ) !important;
-  border: 1px solid #398bff !important;
-  border-radius: 12px !important;
-  box-shadow:
-    0 0 10px #7900ff,
-    0 0 16px #006eff99 !important;
-  color: white !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* COARI — FIXED CHAT LAYOUT */
-
-@media (max-width: 768px) {
-
-  .main-content {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100dvh - 65px);
-  }
-
-  #chat.panel.active {
-    height: calc(100dvh - 145px);
-    min-height: 0 !important;
-    overflow: hidden !important;
-    flex: 0 0 auto;
-  }
-
-  #chatLog {
-    flex: 1 1 0 !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain;
-  }
-
-  #chatForm.chat-composer {
-    flex: 0 0 auto !important;
-  }
-
-}
-
-/* COARI — CHATGPT SIZE ACTION ICONS */
-
-.coari-action-btn {
-  width: 17px !important;
-  height: 24px !important;
-  padding: 2px !important;
-  margin: 0 !important;
-  gap: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.coari-action-btn svg {
-  width: 18px !important;
-  height: 16px !important;
-  display: block;
-}
-
-.coari-action-btn:active {
-  transform: scale(0.92);
-}
-
-/* COARI — LIKE & DISLIKE ACTIVE */
-
-.coari-action-btn.active {
-  opacity: 1 !important;
-  transform: scale(1.12);
-}
-
-.coari-action-btn[data-action="like"].active svg path {
-  stroke: #22d3ee !important;
-  fill: #22d3ee !important;
-  fill-opacity: 0.25;
-  filter: drop-shadow(0 0 5px #22d3ee);
-}
-
-.coari-action-btn[data-action="dislike"].active svg path {
-  stroke: #a855f7 !important;
-  fill: #a855f7 !important;
-  fill-opacity: 0.25;
-  filter: drop-shadow(0 0 5px #a855f7);
-}
-
-/* COARI — HEADER ACTIONS */
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-#profileBtn,
-#newChatTop {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: #b98cff;
-  font-size: 23px;
-  cursor: pointer;
-}
-
-#profileBtn {
-  color: #22d3ee;
-}
-
-.topbar-actions button {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 50% !important;
-}
