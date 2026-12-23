@@ -1814,6 +1814,7 @@ window.addEventListener("beforeunload", () => {
   });
 
   overlay.addEventListener("click", function () {
+     alert("Klik avatar dikesan!");
     overlay.classList.remove("active");
     previewImage.src = "";
   });
