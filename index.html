@@ -3,57 +3,56 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101014">
-  <meta name="description" content="COARI - AI Creative Studio">
-  <title>COARI – AI Creative Studio</title>
+  <title>COARI - AI Creative Studio</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
 <header class="topbar">
-  <button id="menuBtn" type="button" aria-label="Buka menu">☰</button>
+  <button id="menuToggle" type="button" aria-label="Buka menu">☰</button>
 
   <div class="brand">
     <h1>COARI</h1>
-    <p>AI CREATIVE STUDIO</p>
+    <p>AI Creative Studio</p>
   </div>
 
-  <button id="newChatBtn" type="button" aria-label="Chat baharu">＋</button>
+<div class="topbar-actions">
+  <button id="profileBtn" type="button" aria-label="Profil">♙</button>
+  <button id="newChatTop" type="button" aria-label="Chat baharu">＋</button>
+</div>
 </header>
 
 <div class="app-layout">
 
   <aside id="sidebar" class="sidebar">
     <button id="sidebarNewChat" type="button">＋ Chat Baharu</button>
-
     <h3>Sejarah Perbualan</h3>
     <div id="sidebarConversationList"></div>
   </aside>
 
   <main class="main-content">
-
-    <nav class="tabs" id="mainTabs">
-      <button class="tab active" data-tab="chat" type="button">AI Chat</button>
-      <button class="tab" data-tab="video" type="button">AI Video</button>
-      <button class="tab" data-tab="music" type="button">AI Music</button>
-      <button class="tab" data-tab="projects" type="button">Projek</button>
-      <button class="tab" data-tab="account" type="button">Akaun</button>
-    </nav>
+<nav class="tabs">
+  <button class="tab active" type="button" data-tab="chat">AI Chat</button>
+  <button class="tab" type="button" data-tab="video">AI Video</button>
+  <button class="tab" type="button" data-tab="music">AI Music</button>
+  <button class="tab" type="button" data-tab="editor">AI Editor</button>
+  <button class="tab" type="button" data-tab="projects">Projek</button>
+</nav>
 
     <!-- AI CHAT -->
-    <section id="chat" class="panel active">
+    <section class="panel active" id="chat">
 
       <div class="chat-heading">
-        <h2>AI Chat</h2>
-        <p>Tanya apa sahaja kepada COARI AI.</p>
+        <h2>COARI AI</h2>
+        <p>Tempat idea anda bermula.</p>
       </div>
 
       <div id="chatLog" class="chat-log">
         <div class="welcome-message">
-          <h2>Selamat datang ke COARI</h2>
-          <p>Idea anda bermula di sini.</p>
+          <h2>Hai! Saya COARI AI.</h2>
+          <p>Apa yang ingin anda hasilkan hari ini?</p>
         </div>
       </div>
 
@@ -61,136 +60,365 @@
         id="scrollDownBtn"
         class="scroll-down-btn"
         type="button"
-        aria-label="Pergi ke mesej terkini">
-        ↓
-      </button>
+        aria-label="Pergi ke mesej terkini"
+      >↓</button>
 
       <form id="chatForm" class="chat-composer">
 
-        <input
+        <button
+          id="attachBtn"
+          class="composer-icon"
+          type="button"
+          aria-label="Lampirkan fail"
+        >＋</button>
+
+        <textarea
           id="chatInput"
-          type="text"
-          placeholder="Tulis mesej anda..."
+          rows="1"
+          placeholder="Tanya COARI..."
           autocomplete="off"
-          required>
+        ></textarea>
+
+        <label
+          id="cameraControl"
+          class="composer-icon camera-control"
+          for="cameraInput"
+          aria-label="Ambil gambar"
+          title="Ambil gambar"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="21"
+            height="21"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 4H10L8.5 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L14 4Z"/>
+            <circle cx="12" cy="13" r="3.5"/>
+          </svg>
+        </label>
+
+        <input
+          id="cameraInput"
+          class="visually-hidden"
+          type="file"
+          accept="image/*"
+          capture="environment"
+        >
 
         <button
           id="micBtn"
+          class="composer-icon mic-button"
           type="button"
-          aria-label="Gunakan mikrofon">
-          🎙
+          aria-label="Mikrofon"
+          title="Mikrofon"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="27"
+            height="27"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="9" y="2" width="6" height="13" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v4M9 22h6"/>
+          </svg>
         </button>
 
-        <button type="submit" aria-label="Hantar mesej">➤</button>
+        <button
+          id="voiceBtn"
+          class="voice-button"
+          type="button"
+          aria-label="Mod suara"
+          title="Mod suara"
+        >
+          <svg
+            viewBox="0 0 48 48"
+            width="32"
+            height="32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          >
+            <path d="M7 20v8"/>
+            <path d="M15 13v22"/>
+            <path d="M24 7v34"/>
+            <path d="M33 13v22"/>
+            <path d="M41 20v8"/>
+          </svg>
+        </button>
+
+        <button
+          id="sendBtn"
+          class="send-button hidden"
+          type="submit"
+          aria-label="Hantar mesej"
+          title="Hantar mesej"
+        ></button>
+
+        <input
+          id="attachmentInput"
+          class="visually-hidden"
+          type="file"
+          multiple
+          accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt"
+        >
 
       </form>
 
-      <p class="note" id="micStatus">
-        COARI AI boleh membuat kesilapan. Semak maklumat penting.
+      <div id="attachmentPreview" class="attachment-preview hidden"></div>
+
+      <p class="note">
+        COARI AI boleh membantu anda mengembangkan idea.
       </p>
 
     </section>
 
     <!-- AI VIDEO -->
-    <section id="video" class="panel">
+    <section class="panel" id="video">
 
-      <h2>AI Video Generator</h2>
-      <p>Hasilkan idea dan prompt video menggunakan AI.</p>
+      <h2>AI Video Studio</h2>
+      <p>Bina idea dan prompt video anda.</p>
 
       <textarea
         id="videoPrompt"
-        placeholder="Terangkan video yang anda mahu...">
-      </textarea>
+        placeholder="Ceritakan video yang anda mahu..."
+      ></textarea>
 
-      <button id="generateVideoBtn" class="primary" type="button">
+      <button id="makeVideo" class="primary" type="button">
         Bina Prompt Video
       </button>
 
-      <div id="videoResult" class="result"></div>
+      <div id="videoResult" class="result hidden"></div>
 
       <p class="note">
-        Penjanaan video sebenar belum disambungkan.
+        Penjanaan video sebenar memerlukan sambungan perkhidmatan AI video.
       </p>
 
     </section>
 
     <!-- AI MUSIC -->
-    <section id="music" class="panel">
+    <section class="panel" id="music">
 
       <h2>AI Music Studio</h2>
-      <p>Cipta lirik lagu berdasarkan idea anda.</p>
+      <p>Cipta idea lagu anda sendiri.</p>
 
+      <label for="songTitle">Tajuk lagu</label>
       <input
-        id="musicTitle"
-        type="text"
-        placeholder="Tajuk lagu">
+        id="songTitle"
+        placeholder="Contoh: Di Sebalik Wajah"
+      >
 
+      <label for="songStyle">Gaya muzik</label>
+      <select id="songStyle">
+        <option value="Malay rock ballad">Malay Rock Ballad</option>
+        <option value="90s Malay Rock Kapak">90s Malay Rock Kapak</option>
+        <option value="Slow Rock">Slow Rock</option>
+        <option value="Pop Rock">Pop Rock</option>
+        <option value="Heavy Metal">Heavy Metal</option>
+        <option value="Acoustic">Acoustic</option>
+        <option value="Other">Lain-lain</option>
+      </select>
+
+      <label for="songMood">Suasana lagu</label>
+      <select id="songMood">
+        <option value="Emotional">Emosi dan menyentuh hati</option>
+        <option value="Sad">Sedih dan mendalam</option>
+        <option value="Powerful">Bertenaga</option>
+        <option value="Romantic">Romantik</option>
+        <option value="Spiritual">Kerohanian secara tersirat</option>
+      </select>
+
+      <label for="songIdea">Idea atau cerita lagu</label>
       <textarea
-        id="musicPrompt"
-        placeholder="Tema, genre dan jalan cerita lagu...">
-      </textarea>
+        id="songIdea"
+        placeholder="Ceritakan kisah atau mesej lagu..."
+      ></textarea>
 
-      <button id="generateMusicBtn" class="primary" type="button">
-        Cipta Lirik
+      <button id="createLyrics" class="primary" type="button">
+        Bina Lirik Lagu
       </button>
 
-      <div id="musicResult" class="result"></div>
+      <div id="lyricsResult" class="result hidden"></div>
+
+      <p class="note">
+        Penjanaan audio lagu akan disambungkan pada peringkat seterusnya.
+      </p>
+
+    </section>
+
+    <!-- AI EDITOR -->
+    <section class="panel" id="editor">
+
+      <h2>AI Editor</h2>
+      <p>Ruang kerja penyuntingan media COARI.</p>
+
+      <label class="file-picker" for="editorFiles">
+        ＋ Import Gambar atau Video
+      </label>
+
+      <input
+        id="editorFiles"
+        class="visually-hidden"
+        type="file"
+        accept="image/*,video/*"
+        multiple
+      >
+
+      <div id="editorPreview" class="editor-preview">
+        <p class="empty">Belum ada media dipilih.</p>
+      </div>
+
+      <label for="editorText">Teks / Kapsyen</label>
+      <textarea
+        id="editorText"
+        placeholder="Tulis teks atau kapsyen untuk projek..."
+      ></textarea>
+
+      <label for="editorTrim">Kedudukan klip</label>
+      <input
+        id="editorTrim"
+        type="range"
+        min="0"
+        max="100"
+        value="0"
+      >
+
+      <button id="saveEditProject" class="primary" type="button">
+        Simpan Bahan ke Projek
+      </button>
+
+      <p class="note">
+        Fungsi suntingan video penuh dan eksport memerlukan enjin penyuntingan khusus.
+      </p>
 
     </section>
 
     <!-- PROJEK -->
-    <section id="projects" class="panel">
+    <section class="panel" id="projects">
 
       <h2>Projek Saya</h2>
 
-      <input
-        id="projectTitle"
-        type="text"
-        placeholder="Nama projek">
-
-      <textarea
-        id="projectBody"
-        placeholder="Penerangan projek...">
-      </textarea>
-
-      <button id="saveProjectBtn" class="primary" type="button">
-        Simpan Projek
+      <button id="showNewProject" class="primary" type="button">
+        ＋ Projek Baharu
       </button>
+
+      <div id="newProjectForm" class="hidden">
+
+        <h3>Cipta Projek Baharu</h3>
+
+        <input
+          id="newProjectTitle"
+          placeholder="Nama projek"
+        >
+
+        <textarea
+          id="newProjectBody"
+          placeholder="Penerangan projek..."
+        ></textarea>
+
+        <button id="saveNewProject" class="primary" type="button">
+          Simpan Projek
+        </button>
+
+        <button id="cancelNewProject" type="button">
+          Batal
+        </button>
+
+      </div>
+
+      <hr>
+
+      <label for="projectSort">Susun projek:</label>
+
+      <select id="projectSort">
+        <option value="newest">Terbaru</option>
+        <option value="oldest">Terlama</option>
+        <option value="az">A–Z</option>
+      </select>
 
       <div id="projectList"></div>
 
     </section>
 
     <!-- AKAUN -->
-    <section id="account" class="panel">
+    <section class="panel" id="account">
 
       <h2>Akaun COARI</h2>
 
       <input
-        id="authEmail"
+        id="email"
         type="email"
-        placeholder="Alamat e-mel">
+        placeholder="Alamat email"
+        autocomplete="email"
+      >
 
-      <input
-        id="authPassword"
-        type="password"
-        placeholder="Kata laluan">
+      <div class="password-wrapper">
 
-      <button id="signupBtn" type="button">Daftar Akaun</button>
+        <input
+          id="password"
+          type="password"
+          placeholder="Kata laluan"
+          autocomplete="current-password"
+        >
 
-      <button id="loginBtn" class="primary" type="button">
+        <button
+          id="togglePassword"
+          class="password-toggle"
+          type="button"
+          aria-label="Tunjukkan kata laluan"
+          title="Tunjukkan kata laluan"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <button type="button" id="signup">
+        Daftar Akaun
+      </button>
+
+      <button type="button" id="login">
         Log Masuk
       </button>
 
-      <button id="logoutBtn" type="button">Log Keluar</button>
+      <button type="button" id="logout">
+        Log Keluar
+      </button>
 
-      <p id="accountStatus"></p>
+      <p id="authMessage"></p>
+
+      <p id="accountProfile" class="note">
+        Log masuk untuk mengurus akaun dan projek anda.
+      </p>
 
     </section>
 
   </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 
 </body>
