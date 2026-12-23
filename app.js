@@ -97,7 +97,8 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
-document.getElementById("profileBtn")?.addEventListener("click", () => {
+document.getElementById("profileBtn")?.addEventListener("click", (event) => {
+  if (event.target.id === "profileImage") return;
   openTab("account");
 });
 
@@ -1793,6 +1794,7 @@ window.addEventListener("beforeunload", () => {
     loadProfilePhoto(data.session?.user || null);
   });
 })();
+
 
 /* COARI — ENLARGE PROFILE PHOTO */
 
