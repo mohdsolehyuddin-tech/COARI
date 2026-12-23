@@ -210,6 +210,7 @@ button.active,
   background: #211432;
   color: #d8b8ff;
   font-size: 22px;
+   pointer-events: none;
 }
 
 .profile-add-btn {
