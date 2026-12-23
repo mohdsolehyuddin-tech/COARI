@@ -1,262 +1,686 @@
 
 /* =========================================
-   COARI - AI CREATIVE STUDIO
-   Main Application
+   COARI V11 — APP.JS
+   AI CREATIVE STUDIO
+========================================= */
+
+"use strict";
+
+/* =========================================
+   1. SUPABASE CONFIGURATION
 ========================================= */
 
 const SUPABASE_URL = "https://pmtnlbojrccnxufvcjtc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_pSEtaO0eBAz2XGXUFMeFtQ_6JA0o1HX";
+const STORAGE_BUCKET = "coari-files";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
 
-const $ = (id) => document.getElementById(id);
+/* =========================================
+   2. GLOBAL DATA
+========================================= */
 
 let currentUser = null;
+let projects = [];
+let conversations = [];
 let activeConversationId = null;
-let chatMessages = [];
+let latestGeneratedLyrics = "";
+let selectedAttachments = [];
+let editorMedia = [];
+let recognition = null;
+let isRecording = false;
 let isSending = false;
 
 /* =========================================
-   TAB NAVIGATION
+   3. ELEMENT HELPER
 ========================================= */
 
-document.querySelectorAll(".tab").forEach(button => {
-  button.addEventListener("click", () => {
-    const tabName = button.dataset.tab;
+const $ = (id) => document.getElementById(id);
 
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.classList.toggle("active", tab === button);
-    });
+function showMessage(element, message, isError = false) {
+  if (!element) return;
 
-    document.querySelectorAll(".panel").forEach(panel => {
-      panel.classList.toggle("active", panel.id === tabName);
-    });
+  element.textContent = message;
+  element.style.color = isError ? "#ff7777" : "#b9b0ca";
+}
 
-    $("sidebar")?.classList.remove("open");
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-    if (tabName === "projects") loadProjects();
-    if (tabName === "account") updateAccountStatus();
+function formatDate(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleString("ms-MY", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function makeId() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+/* =========================================
+   4. NAVIGATION TABS
+========================================= */
+
+function openTab(tabName) {
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.tab === tabName);
+  });
+
+  document.querySelectorAll(".panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.id === tabName);
+  });
+
+  $("sidebar")?.classList.remove("open");
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    openTab(tab.dataset.tab);
   });
 });
 
-/* =========================================
-   SIDEBAR
-========================================= */
+document.getElementById("profileBtn")?.addEventListener("click", () => {
+  openTab("account");
+});
 
-$("menuBtn")?.addEventListener("click", () => {
+$("menuToggle")?.addEventListener("click", () => {
   $("sidebar")?.classList.toggle("open");
 });
 
-document.addEventListener("click", event => {
+document.addEventListener("click", (event) => {
   const sidebar = $("sidebar");
-  const menu = $("menuBtn");
+  const menuButton = $("menuToggle");
 
   if (
     sidebar &&
-    window.innerWidth <= 760 &&
     sidebar.classList.contains("open") &&
     !sidebar.contains(event.target) &&
-    !menu?.contains(event.target)
+    !menuButton?.contains(event.target)
   ) {
     sidebar.classList.remove("open");
   }
 });
 
 /* =========================================
-   CHAT DISPLAY
+   5. PASSWORD SHOW / HIDE
 ========================================= */
 
-function formatMessage(element, content) {
-  element.replaceChildren();
+$("togglePassword")?.addEventListener("click", () => {
+  const passwordInput = $("password");
+  const toggleButton = $("togglePassword");
 
-  const lines = String(content ?? "").split("\n");
+  if (!passwordInput || !toggleButton) return;
 
-  lines.forEach((line, index) => {
-    if (index > 0) element.appendChild(document.createElement("br"));
+  const isHidden = passwordInput.type === "password";
 
-    const heading = line.match(/^#{1,3}\s+(.+)/);
+  passwordInput.type = isHidden ? "text" : "password";
 
-    if (heading) {
-      const strong = document.createElement("strong");
-      strong.textContent = heading[1];
-      element.appendChild(strong);
-      return;
-    }
+  const label = isHidden
+    ? "Sembunyikan kata laluan"
+    : "Tunjukkan kata laluan";
 
-    const parts = line.split(/(\*\*.*?\*\*)/g);
+  toggleButton.setAttribute("aria-label", label);
+  toggleButton.setAttribute("title", label);
 
-    parts.forEach(part => {
-      if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
-        const strong = document.createElement("strong");
-        strong.textContent = part.slice(2, -2);
-        element.appendChild(strong);
-      } else {
-        const text = document.createTextNode(
-          part.replace(/\*\*/g, "")
-        );
-        element.appendChild(text);
-      }
-    });
-  });
+  toggleButton.innerHTML = isHidden
+    ? `<svg viewBox="0 0 24 24" width="22" height="22"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M3 3l18 18"/>
+        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5
+        c6.5 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/>
+        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7
+        c1.3 0 2.5-.3 3.5-.8"/>
+      </svg>`
+    : `<svg viewBox="0 0 24 24" width="22" height="22"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7
+        -3.5 7-10 7S2 12 2 12Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>`;
+});
+
+/* =========================================
+   6. CHAT COMPOSER — V11
+========================================= */
+
+function updateComposer() {
+  const input = $("chatInput");
+  const camera = $("cameraControl");
+  const voice = $("voiceBtn");
+  const send = $("sendBtn");
+
+  if (!input) return;
+
+  const hasText = input.value.trim().length > 0;
+
+  // Ada teks: sembunyikan kamera dan voice.
+  camera?.classList.toggle("hidden", hasText);
+  voice?.classList.toggle("hidden", hasText);
+
+  // Ada teks: tunjukkan butang hantar.
+  send?.classList.toggle("hidden", !hasText);
+
+  // Semasa AI sedang memproses, elakkan penghantaran berganda.
+  if (send) {
+    send.disabled = isSending || !hasText;
+  }
 }
 
-function addChatBubble(role, content) {
+function resizeChatInput() {
+  const input = $("chatInput");
+  if (!input) return;
+
+  // Reset dahulu supaya ketinggian dikira semula dengan tepat.
+  input.style.height = "auto";
+
+  const minHeight = 26;
+  const maxHeight = 150;
+
+  const newHeight = Math.min(
+    Math.max(input.scrollHeight, minHeight),
+    maxHeight
+  );
+
+  input.style.height = `${newHeight}px`;
+
+  // Apabila mencapai ketinggian maksimum, teks boleh diskrol.
+  input.style.overflowY =
+    input.scrollHeight > maxHeight ? "auto" : "hidden";
+}
+
+$("chatInput")?.addEventListener("input", () => {
+  updateComposer();
+  resizeChatInput();
+});
+
+$("chatInput")?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("chatForm")?.requestSubmit();
+  }
+});
+
+// Tetapkan keadaan composer ketika COARI mula dibuka.
+updateComposer();
+resizeChatInput();
+
+/* =========================================
+   7. CHAT DISPLAY
+========================================= */
+
+function scrollChatToBottom() {
   const chatLog = $("chatLog");
   if (!chatLog) return;
 
-  const welcome = chatLog.querySelector(".welcome-message");
-  if (welcome) welcome.remove();
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function addChatMessage(role, content, save = false) {
+  const chatLog = $("chatLog");
+  if (!chatLog) return null;
+
+  chatLog.querySelector(".welcome-message")?.remove();
 
   const bubble = document.createElement("div");
   bubble.className = `bubble ${role === "user" ? "user" : "bot"}`;
-
-  formatMessage(bubble, content);
+  bubble.textContent = content;
 
   chatLog.appendChild(bubble);
-  chatLog.scrollTop = chatLog.scrollHeight;
 
-  updateScrollButton();
+  if (role !== "user") {
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const coariGradientId = "coari-gradient-" + Math.random().toString(36).slice(2);
+
+    actions.innerHTML = `
+      <button class="coari-action-btn" type="button" data-action="like" aria-label="Like">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <defs>
+            <linearGradient id="${coariGradientId}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a855f7"/>
+              <stop offset="55%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8 1 1v5h6a2 2 0 0 1 2 2l-2 9a2 2 0 0 1-2 2H7" fill="none" stroke="url(#${coariGradientId})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="coari-action-btn" type="button" data-action="dislike" aria-label="Dislike">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8 1-1v-5h6a2 2 0 0 0 2-2l-2-9a2 2 0 0 0-2-2H7" fill="none" stroke="url(#${coariGradientId})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="coari-action-btn" type="button" data-action="read" aria-label="Read aloud">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M11 5 6 9H2v6h4l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none" stroke="url(#${coariGradientId})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="coari-action-btn" type="button" data-action="share" aria-label="Share">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7" fill="none" stroke="url(#${coariGradientId})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="coari-action-btn" type="button" data-action="copy" aria-label="Copy">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <rect x="8" y="8" width="13" height="13" rx="2" fill="none" stroke="url(#${coariGradientId})" stroke-width="1.8"/>
+          <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" fill="none" stroke="url(#${coariGradientId})" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    `;
+
+    actions.querySelector('[data-action="copy"]')
+      .addEventListener("click", () => {
+        copyText(content);
+      });
+
+    const likeBtn = actions.querySelector('[data-action="like"]');
+    const dislikeBtn = actions.querySelector('[data-action="dislike"]');
+
+    likeBtn.addEventListener("click", () => {
+      const active = likeBtn.classList.toggle("active");
+      dislikeBtn.classList.remove("active");
+    });
+
+    dislikeBtn.addEventListener("click", () => {
+      const active = dislikeBtn.classList.toggle("active");
+      likeBtn.classList.remove("active");
+    });
+
+    actions.querySelector('[data-action="read"]')
+      .addEventListener("click", () => {
+        speakText(content);
+      });
+
+    actions.querySelector('[data-action="share"]')
+      .addEventListener("click", async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "COARI", text: content });
+          } catch (error) {
+            if (error.name !== "AbortError") copyText(content);
+          }
+        } else {
+          copyText(content);
+        }
+      });
+
+    chatLog.appendChild(actions);
+  }
+
+  scrollChatToBottom();
+  updateScrollDownButton();
 
   return bubble;
 }
 
-/* =========================================
-   SCROLL BUTTON
-========================================= */
+function renderConversationMessages(messages) {
+  const chatLog = $("chatLog");
+  if (!chatLog) return;
 
-function updateScrollButton() {
-  const log = $("chatLog");
-  const button = $("scrollDownBtn");
+  chatLog.innerHTML = "";
 
-  if (!log || !button) return;
+  if (!messages || messages.length === 0) {
+    chatLog.innerHTML = `
+      <div class="welcome-message">
+        <h2>Hai! Saya COARI AI.</h2>
+        <p>Apa yang ingin anda hasilkan hari ini?</p>
+      </div>
+    `;
+    return;
+  }
 
-  const distance =
-    log.scrollHeight - log.scrollTop - log.clientHeight;
+  messages.forEach((message) => {
+    addChatMessage(message.role, message.content);
+  });
 
-  button.classList.toggle("visible", distance > 120);
+  scrollChatToBottom();
 }
 
-$("chatLog")?.addEventListener("scroll", updateScrollButton);
+/* =========================================
+   8. COPY TEXT
+========================================= */
 
-$("scrollDownBtn")?.addEventListener("click", () => {
-  $("chatLog")?.scrollTo({
-    top: $("chatLog").scrollHeight,
-    behavior: "smooth"
-  });
-});
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(String(text));
+    alert("Teks berjaya disalin.");
+  } catch (error) {
+    const temporary = document.createElement("textarea");
+    temporary.value = String(text);
+    document.body.appendChild(temporary);
+    temporary.select();
+    document.execCommand("copy");
+    temporary.remove();
+    alert("Teks berjaya disalin.");
+  }
+}
+
+/* =========================================
+   9. READ ALOUD
+========================================= */
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("Pelayar ini tidak menyokong bacaan suara.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "ms-MY";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+/* =========================================
+   10. SCROLL DOWN BUTTON
+========================================= */
+
+function updateScrollDownButton() {
+  const chatLog = $("chatLog");
+  const button = $("scrollDownBtn");
+
+  if (!chatLog || !button) return;
+
+  const distance =
+    chatLog.scrollHeight -
+    chatLog.scrollTop -
+    chatLog.clientHeight;
+
+  button.classList.toggle("visible", distance > 100);
+}
+
+$("chatLog")?.addEventListener("scroll", updateScrollDownButton);
+
+$("scrollDownBtn")?.addEventListener("click", scrollChatToBottom);
 
 if ($("chatLog")) {
-  new MutationObserver(() => {
-    updateScrollButton();
-  }).observe($("chatLog"), {
+  const observer = new MutationObserver(updateScrollDownButton);
+
+  observer.observe($("chatLog"), {
     childList: true,
     subtree: true
   });
 }
 
 /* =========================================
-   CONVERSATION HISTORY
+   11. ATTACHMENTS
 ========================================= */
 
-async function createNewConversation() {
-  if (!currentUser) {
-    activeConversationId = null;
-    chatMessages = [];
-    clearChat();
+function renderAttachmentPreview() {
+  const preview = $("attachmentPreview");
+  if (!preview) return;
+
+  preview.innerHTML = "";
+
+  if (selectedAttachments.length === 0) {
+    preview.classList.add("hidden");
     return;
   }
+
+  preview.classList.remove("hidden");
+
+  selectedAttachments.forEach((file, index) => {
+    const item = document.createElement("div");
+    item.style.display = "flex";
+    item.style.alignItems = "center";
+    item.style.justifyContent = "space-between";
+    item.style.gap = "8px";
+    item.style.marginBottom = "5px";
+
+    const name = document.createElement("span");
+    name.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "✕";
+    remove.setAttribute("aria-label", `Buang ${file.name}`);
+
+    remove.addEventListener("click", () => {
+      selectedAttachments.splice(index, 1);
+      renderAttachmentPreview();
+    });
+
+    item.append(name, remove);
+    preview.appendChild(item);
+  });
+}
+
+$("attachBtn")?.addEventListener("click", () => {
+  $("attachmentInput")?.click();
+});
+
+$("attachmentInput")?.addEventListener("change", (event) => {
+  const files = Array.from(event.target.files || []);
+
+  selectedAttachments.push(...files);
+  renderAttachmentPreview();
+
+  event.target.value = "";
+});
+
+$("cameraInput")?.addEventListener("change", (event) => {
+  const files = Array.from(event.target.files || []);
+
+  selectedAttachments.push(...files);
+  renderAttachmentPreview();
+
+  event.target.value = "";
+});
+
+/* =========================================
+   12. MICROPHONE SPEECH RECOGNITION
+========================================= */
+
+function setupMicrophone() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    showMessage(
+      $("authMessage"),
+      "Pelayar ini tidak menyokong pengecaman suara.",
+      true
+    );
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "ms-MY";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    $("micBtn")?.classList.add("recording");
+    $("micBtn")?.setAttribute("aria-label", "Sedang merakam");
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    const input = $("chatInput");
+
+    if (input) {
+      input.value = `${input.value} ${transcript}`.trim();
+      updateComposer();
+      resizeChatInput();
+    }
+  };
+
+  recognition.onerror = () => {
+    isRecording = false;
+    $("micBtn")?.classList.remove("recording");
+    $("micBtn")?.setAttribute("aria-label", "Mikrofon");
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    $("micBtn")?.classList.remove("recording");
+    $("micBtn")?.setAttribute("aria-label", "Mikrofon");
+  };
+}
+
+setupMicrophone();
+
+$("micBtn")?.addEventListener("click", () => {
+  if (!recognition) {
+    alert("Fungsi mikrofon tidak tersedia pada pelayar ini.");
+    return;
+  }
+
+  try {
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      recognition.start();
+    }
+  } catch (error) {
+    console.error("Microphone error:", error);
+  }
+});
+
+/* =========================================
+   13. VOICE MODE
+========================================= */
+
+$("voiceBtn")?.addEventListener("click", () => {
+  const input = $("chatInput");
+
+  if (!input) return;
+
+  const text = input.value.trim();
+
+  if (text) {
+    speakText(text);
+  } else {
+    alert("Tulis mesej dahulu untuk menggunakan bacaan suara.");
+  }
+});
+
+/* =========================================
+   14. CONVERSATION DATABASE
+========================================= */
+
+async function createConversation(title = "Perbualan baharu") {
+  if (!currentUser) return null;
 
   const { data, error } = await supabaseClient
     .from("conversations")
     .insert({
       user_id: currentUser.id,
-      title: "Perbualan baharu",
-      updated_at: new Date().toISOString()
+      title
     })
     .select()
     .single();
 
   if (error) {
-    console.error("Conversation error:", error);
-    return;
+    console.error("Create conversation:", error);
+    alert("Tidak berjaya mencipta perbualan: " + error.message);
+    return null;
   }
 
-  activeConversationId = data.id;
-  chatMessages = [];
-  clearChat();
-  loadConversations();
+  return data;
 }
 
-function clearChat() {
-  const log = $("chatLog");
-  if (!log) return;
-
-  log.innerHTML = `
-    <div class="welcome-message">
-      <h2>Selamat datang ke COARI</h2>
-      <p>Idea anda bermula di sini.</p>
-    </div>
-  `;
-}
-
-async function saveChatMessage(role, content) {
-  if (!currentUser || !activeConversationId) return;
+async function saveChatMessage(conversationId, role, content) {
+  if (!currentUser || !conversationId) return false;
 
   const { error } = await supabaseClient
-    .from("chat_history")
+    .from("messages")
     .insert({
+      conversation_id: conversationId,
       user_id: currentUser.id,
-      conversation_id: activeConversationId,
       role,
-      content,
-      updated_at: new Date().toISOString()
+      content
     });
 
-  if (error) console.error("Save chat error:", error);
+  if (error) {
+    console.error("Save message:", error);
+    return false;
+  }
 
-  await supabaseClient
-    .from("conversations")
-    .update({ updated_at: new Date().toISOString() })
-    .eq("id", activeConversationId)
-    .eq("user_id", currentUser.id);
+  return true;
 }
 
 async function loadConversations() {
-  if (!currentUser) return;
-
   const list = $("sidebarConversationList");
   if (!list) return;
 
-  const { data, error } = await supabaseClient
-    .from("conversations")
-    .select("id,title,updated_at")
-    .eq("user_id", currentUser.id)
-    .order("updated_at", { ascending: false });
+  list.innerHTML = "";
 
-  if (error) {
-    console.error(error);
+  if (!currentUser) {
+    list.innerHTML = `<p class="empty">Log masuk untuk melihat sejarah.</p>`;
     return;
   }
 
-  list.replaceChildren();
+  const { data, error } = await supabaseClient
+    .from("conversations")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
 
-  (data || []).forEach(conversation => {
+  if (error) {
+    console.error("Load conversations:", error);
+    list.innerHTML = `<p class="empty">Gagal memuatkan sejarah perbualan.</p>`;
+    return;
+  }
+
+  conversations = data || [];
+
+  if (conversations.length === 0) {
+    list.innerHTML = `<p class="empty">Belum ada perbualan.</p>`;
+    return;
+  }
+
+  conversations.forEach((conversation) => {
     const row = document.createElement("div");
     row.className = "conversation-row";
 
     const openButton = document.createElement("button");
+    openButton.type = "button";
     openButton.className = "conversation-open";
-    openButton.textContent = conversation.title || "Perbualan";
+    openButton.textContent = conversation.title || "Perbualan baharu";
     openButton.addEventListener("click", () => {
       openConversation(conversation.id);
     });
 
     const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
     deleteButton.className = "conversation-delete";
-    deleteButton.textContent = "×";
+    deleteButton.textContent = "🗑";
+    deleteButton.title = "Padam perbualan";
     deleteButton.addEventListener("click", () => {
       deleteConversation(conversation.id);
     });
@@ -266,353 +690,613 @@ async function loadConversations() {
   });
 }
 
-async function openConversation(id) {
+async function openConversation(conversationId) {
   if (!currentUser) return;
 
   const { data, error } = await supabaseClient
-    .from("chat_history")
-    .select("role,content")
+    .from("messages")
+    .select("*")
+    .eq("conversation_id", conversationId)
     .eq("user_id", currentUser.id)
-    .eq("conversation_id", id)
-    .order("updated_at", { ascending: true });
+    .order("created_at", { ascending: true });
 
   if (error) {
-    console.error(error);
+    alert("Gagal membuka perbualan: " + error.message);
     return;
   }
 
-  activeConversationId = id;
-  chatMessages = data || [];
-  clearChat();
-
-  chatMessages.forEach(message => {
-    addChatBubble(message.role, message.content);
-  });
-
-  $("sidebar")?.classList.remove("open");
-
-  document.querySelector('[data-tab="chat"]')?.click();
+  activeConversationId = conversationId;
+  renderConversationMessages(data || []);
+  openTab("chat");
 }
 
-async function deleteConversation(id) {
+async function deleteConversation(conversationId) {
   if (!currentUser) return;
+
   if (!confirm("Padam perbualan ini?")) return;
 
   const { error } = await supabaseClient
     .from("conversations")
     .delete()
-    .eq("id", id)
+    .eq("id", conversationId)
     .eq("user_id", currentUser.id);
 
   if (error) {
-    alert("Tidak berjaya memadam perbualan.");
+    alert("Gagal memadam perbualan: " + error.message);
     return;
   }
 
-  await supabaseClient
-    .from("chat_history")
-    .delete()
-    .eq("user_id", currentUser.id)
-    .eq("conversation_id", id);
-
-  if (activeConversationId === id) {
+  if (activeConversationId === conversationId) {
     activeConversationId = null;
-    chatMessages = [];
-    clearChat();
+    resetChat();
   }
 
-  loadConversations();
+  await loadConversations();
 }
 
-$("newChatBtn")?.addEventListener("click", createNewConversation);
+function resetChat() {
+  activeConversationId = null;
+
+  if ($("chatLog")) {
+    $("chatLog").innerHTML = `
+      <div class="welcome-message">
+        <h2>Hai! Saya COARI AI.</h2>
+        <p>Apa yang ingin anda hasilkan hari ini?</p>
+      </div>
+    `;
+  }
+
+  if ($("chatInput")) {
+    $("chatInput").value = "";
+    resizeChatInput();
+  }
+
+  selectedAttachments = [];
+  renderAttachmentPreview();
+  updateComposer();
+}
+
+async function createNewConversation() {
+  resetChat();
+  $("chatInput")?.focus();
+  $("sidebar")?.classList.remove("open");
+}
+
+$("newChatTop")?.addEventListener("click", createNewConversation);
 $("sidebarNewChat")?.addEventListener("click", createNewConversation);
 
 /* =========================================
-   AI CHAT
+   15. AI CHAT
 ========================================= */
 
-async function askCOARI(question) {
-  const { data, error } = await supabaseClient.functions.invoke(
-    "coari-ai",
-    {
-      body: {
-        prompt: question,
-        messages: chatMessages
-      }
-    }
-  );
 
-  if (error) throw error;
+
+async function askCOARI(messages) {
+  const COARI_WORKER_URL =
+    "https://coari-ai-new.coari-studio.workers.dev";
+
+  const response = await fetch(COARI_WORKER_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ messages })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "COARI AI gagal menjawab.");
+  }
 
   const answer =
-    data?.response ||
-    data?.output ||
-    data?.text ||
-    "Maaf, COARI tidak menerima jawapan daripada AI.";
+    data.response ||
+    data.text ||
+    data.message ||
+    "";
+
+  if (!answer) {
+    throw new Error("COARI AI tidak memberikan jawapan.");
+  }
 
   return answer;
 }
 
-$("chatForm")?.addEventListener("submit", async event => {
+
+
+
+
+$("chatForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const input = $("chatInput");
-  const question = input?.value.trim();
+  if (isSending) return;
 
-  if (!question || isSending) return;
+  const input = $("chatInput");
+  const sendButton = $("sendBtn");
+
+  const userText = input?.value.trim();
+  if (!userText) return;
 
   if (!currentUser) {
     alert("Sila log masuk ke akaun COARI dahulu.");
+    openTab("account");
     return;
   }
 
   isSending = true;
+  updateComposer();
 
-  const sendButton = $("chatForm").querySelector(
-    'button[type="submit"]'
-  );
-
-  if (sendButton) sendButton.disabled = true;
-
-  input.value = "";
-
-  addChatBubble("user", question);
-
-  chatMessages.push({
-    role: "user",
-    content: question
-  });
-
-  if (!activeConversationId) {
-    await createNewConversation();
-    addChatBubble("user", question);
-    chatMessages.push({
-      role: "user",
-      content: question
-    });
+  if (sendButton) {
+    sendButton.disabled = true;
   }
 
-  await saveChatMessage("user", question);
+  input.value = "";
+  resizeChatInput();
+  updateComposer();
 
-  const loadingBubble = addChatBubble("assistant", "COARI sedang berfikir...");
+  addChatMessage("user", userText);
 
   try {
-    const answer = await askCOARI(question);
+    if (!activeConversationId) {
+      const title = userText.length > 45
+        ? userText.slice(0, 45) + "..."
+        : userText;
 
-    loadingBubble?.remove();
+      const conversation = await createConversation(title);
 
-    addChatBubble("assistant", answer);
+      if (!conversation) {
+        throw new Error("Perbualan baharu tidak dapat dicipta.");
+      }
 
-    chatMessages.push({
-      role: "assistant",
-      content: answer
-    });
+      activeConversationId = conversation.id;
+    }
 
-    await saveChatMessage("assistant", answer);
+    await saveChatMessage(activeConversationId, "user", userText);
 
+    const { data: history, error: historyError } = await supabaseClient
+      .from("messages")
+      .select("role, content")
+      .eq("conversation_id", activeConversationId)
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: true })
+      .limit(30);
+
+    if (historyError) throw historyError;
+
+    const answer = await askCOARI(history || [
+      { role: "user", content: userText }
+    ]);
+
+    addChatMessage("assistant", answer);
+
+    await saveChatMessage(activeConversationId, "assistant", answer);
     await loadConversations();
 
   } catch (error) {
     console.error("COARI AI error:", error);
 
-    loadingBubble.textContent =
-      "Maaf, berlaku masalah menghubungkan COARI AI. Sila cuba lagi.";
+    addChatMessage(
+      "assistant",
+      "Maaf, COARI menghadapi masalah ketika memproses permintaan ini. Sila cuba sekali lagi."
+    );
 
+    alert("Ralat AI Chat: " + (error.message || error));
   } finally {
     isSending = false;
-    if (sendButton) sendButton.disabled = false;
-    input?.focus();
+    updateComposer();
+    input.focus();
   }
 });
 
 /* =========================================
-   MICROPHONE / VOICE INPUT
+   16. PROJECTS DATABASE
 ========================================= */
 
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+async function loadProjects() {
+  const projectList = $("projectList");
+  if (!projectList) return;
 
-let recognition = null;
-let isRecording = false;
-
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.lang = "ms-MY";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    isRecording = true;
-    $("micBtn")?.classList.add("recording");
-    $("micStatus").textContent = "Sedang mendengar...";
-  };
-
-  recognition.onresult = event => {
-    const transcript = event.results[0][0].transcript;
-    $("chatInput").value = transcript;
-    $("micStatus").textContent = "Suara berjaya ditukar kepada teks.";
-  };
-
-  recognition.onerror = () => {
-    $("micStatus").textContent = "Mikrofon tidak dapat digunakan.";
-  };
-
-  recognition.onend = () => {
-    isRecording = false;
-    $("micBtn")?.classList.remove("recording");
-  };
-}
-
-$("micBtn")?.addEventListener("click", () => {
-  if (!recognition) {
-    $("micStatus").textContent =
-      "Pengecaman suara tidak disokong oleh pelayar ini.";
+  if (!currentUser) {
+    projects = [];
+    renderProjects();
     return;
   }
 
-  if (isRecording) {
-    recognition.stop();
-  } else {
-    recognition.start();
-  }
-});
+  const { data, error } = await supabaseClient
+    .from("projects")
+    .select("id, title, body, created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
 
-/* =========================================
-   PROJECTS
-========================================= */
+  if (error) {
+    console.error("Load projects:", error);
+    projectList.innerHTML = `<p class="empty">Gagal memuatkan projek.</p>`;
+    return;
+  }
+
+  projects = data || [];
+  renderProjects();
+}
+
+function renderProjects() {
+  const projectList = $("projectList");
+  if (!projectList) return;
+
+  projectList.innerHTML = "";
+
+  let sorted = [...projects];
+  const sort = $("projectSort")?.value || "newest";
+
+  if (sort === "oldest") {
+    sorted.sort((a, b) =>
+      new Date(a.created_at) - new Date(b.created_at)
+    );
+  } else if (sort === "az") {
+    sorted.sort((a, b) =>
+      (a.title || "").localeCompare(b.title || "")
+    );
+  } else {
+    sorted.sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+  }
+
+  if (sorted.length === 0) {
+    projectList.innerHTML = `<p class="empty">Belum ada projek.</p>`;
+    return;
+  }
+
+  sorted.forEach((project) => {
+    const card = document.createElement("div");
+    card.className = "project";
+
+    const heading = document.createElement("h3");
+    heading.textContent = project.title || "Projek tanpa tajuk";
+
+    const body = document.createElement("p");
+    body.textContent = project.body || "";
+
+    const date = document.createElement("small");
+    date.textContent = formatDate(project.created_at);
+
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const filesButton = document.createElement("button");
+    filesButton.type = "button";
+    filesButton.textContent = "Fail projek";
+    filesButton.addEventListener("click", () => {
+      showProjectFiles(project.id);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Padam";
+    deleteButton.addEventListener("click", () => {
+      deleteProject(project.id);
+    });
+
+    actions.append(filesButton, deleteButton);
+    card.append(heading, body, date, actions);
+    projectList.appendChild(card);
+  });
+}
+
+$("projectSort")?.addEventListener("change", renderProjects);
 
 async function saveProject(title, body) {
-  if (!currentUser) return;
+  if (!currentUser) {
+    alert("Sila log masuk dahulu.");
+    return null;
+  }
 
-  const { error } = await supabaseClient
+  const { data, error } = await supabaseClient
     .from("projects")
     .insert({
       user_id: currentUser.id,
       title,
       body
-    });
+    })
+    .select()
+    .single();
 
   if (error) {
-    console.error("Project save error:", error);
+    console.error("Save project:", error);
+    alert("Gagal menyimpan projek: " + error.message);
+    return null;
+  }
+
+  await loadProjects();
+  return data;
+}
+
+$("showNewProject")?.addEventListener("click", () => {
+  $("newProjectForm")?.classList.remove("hidden");
+});
+
+$("cancelNewProject")?.addEventListener("click", () => {
+  $("newProjectForm")?.classList.add("hidden");
+});
+
+$("saveNewProject")?.addEventListener("click", async () => {
+  const title = $("newProjectTitle")?.value.trim();
+  const body = $("newProjectBody")?.value.trim();
+
+  if (!title) {
+    alert("Masukkan nama projek dahulu.");
+    return;
+  }
+
+  const saved = await saveProject(title, body);
+
+  if (saved) {
+    $("newProjectTitle").value = "";
+    $("newProjectBody").value = "";
+    $("newProjectForm")?.classList.add("hidden");
+    alert("Projek berjaya disimpan.");
+  }
+});
+
+async function deleteProject(projectId) {
+  if (!currentUser) return;
+
+  if (!confirm("Adakah anda mahu memadam projek ini?")) return;
+
+  const { error } = await supabaseClient
+    .from("projects")
+    .delete()
+    .eq("id", projectId)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    alert("Gagal memadam projek: " + error.message);
     return;
   }
 
   await loadProjects();
 }
 
-$("saveProjectBtn")?.addEventListener("click", async () => {
-  const title = $("projectTitle").value.trim();
-  const body = $("projectBody").value.trim();
+/* =========================================
+   17. PROJECT FILE STORAGE
+========================================= */
 
-  if (!title || !body) {
-    alert("Masukkan nama dan penerangan projek.");
-    return;
-  }
+async function uploadProjectFile(projectId, file) {
+  if (!currentUser) throw new Error("Sila log masuk dahulu.");
 
-  if (!currentUser) {
-    alert("Sila log masuk dahulu.");
-    return;
-  }
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const filePath = `${currentUser.id}/${projectId}/${Date.now()}-${safeName}`;
 
-  await saveProject(title, body);
-
-  $("projectTitle").value = "";
-  $("projectBody").value = "";
-
-  alert("Projek berjaya disimpan.");
-});
-
-async function loadProjects() {
-  if (!currentUser) return;
-
-  const list = $("projectList");
-  if (!list) return;
-
-  const { data, error } = await supabaseClient
-    .from("projects")
-    .select("id,title,body,created_at")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error(error);
-    return;
-  }
-
-  list.replaceChildren();
-
-  (data || []).forEach(project => {
-    const card = document.createElement("div");
-    card.className = "project";
-
-    const heading = document.createElement("h3");
-    heading.textContent = project.title;
-
-    const description = document.createElement("p");
-    description.textContent = project.body;
-
-    const date = document.createElement("small");
-    date.textContent = new Date(project.created_at).toLocaleString("ms-MY");
-
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "Padam";
-    deleteButton.addEventListener("click", async () => {
-      if (!confirm("Padam projek ini?")) return;
-
-      const { error: deleteError } = await supabaseClient
-        .from("projects")
-        .delete()
-        .eq("id", project.id)
-        .eq("user_id", currentUser.id);
-
-      if (deleteError) {
-        alert("Gagal memadam projek.");
-        return;
-      }
-
-      loadProjects();
+  const { data, error } = await supabaseClient.storage
+    .from(STORAGE_BUCKET)
+    .upload(filePath, file, {
+      upsert: false,
+      contentType: file.type || "application/octet-stream"
     });
 
-    card.append(heading, description, date, deleteButton);
-    list.appendChild(card);
-  });
+  if (error) throw error;
 
-  if (!data?.length) {
-    list.textContent = "Belum ada projek disimpan.";
+  return data;
+}
+
+async function showProjectFiles(projectId) {
+  if (!currentUser) return;
+
+  const folder = `${currentUser.id}/${projectId}`;
+
+  const { data, error } = await supabaseClient.storage
+    .from(STORAGE_BUCKET)
+    .list(folder, {
+      limit: 100,
+      sortBy: { column: "created_at", order: "desc" }
+    });
+
+  if (error) {
+    alert("Gagal mendapatkan fail projek: " + error.message);
+    return;
   }
+
+  if (!data || data.length === 0) {
+    alert("Belum ada fail dalam projek ini.");
+    return;
+  }
+
+  const fileNames = data
+    .filter((file) => file.name)
+    .map((file) => file.name);
+
+  const chosen = prompt(
+    "Fail projek:\n\n" +
+    fileNames.map((name, index) => `${index + 1}. ${name}`).join("\n") +
+    "\n\nMasukkan nombor fail untuk dibuka:"
+  );
+
+  if (!chosen) return;
+
+  const index = Number(chosen) - 1;
+  const file = data[index];
+
+  if (!file) {
+    alert("Pilihan fail tidak sah.");
+    return;
+  }
+
+  const filePath = `${folder}/${file.name}`;
+
+  const { data: signed, error: signedError } =
+    await supabaseClient.storage
+      .from(STORAGE_BUCKET)
+      .createSignedUrl(filePath, 60 * 60);
+
+  if (signedError) {
+    alert("Gagal membuka fail: " + signedError.message);
+    return;
+  }
+
+  window.open(signed.signedUrl, "_blank");
 }
 
 /* =========================================
-   AI VIDEO PROMPT
+   18. AI MUSIC — GENERATE LYRICS
 ========================================= */
 
-$("generateVideoBtn")?.addEventListener("click", async () => {
-  const prompt = $("videoPrompt").value.trim();
+$("createLyrics")?.addEventListener("click", async () => {
+  const title = $("songTitle")?.value.trim();
+  const style = $("songStyle")?.value;
+  const mood = $("songMood")?.value;
+  const idea = $("songIdea")?.value.trim();
+  const result = $("lyricsResult");
+  const button = $("createLyrics");
 
-  if (!prompt) {
-    alert("Masukkan idea video dahulu.");
+  if (!idea) {
+    alert("Masukkan idea atau cerita lagu dahulu.");
     return;
   }
 
-  const button = $("generateVideoBtn");
   button.disabled = true;
-  button.textContent = "Sedang menjana...";
+  button.textContent = "Sedang mencipta lirik...";
+
+  result?.classList.remove("hidden");
+  if (result) result.textContent = "COARI sedang menghasilkan lirik lagu anda...";
 
   try {
-    const result = await askCOARI(
-      "Bina prompt video yang terperinci berdasarkan idea ini. " + prompt
-    );
+    const prompt = `
+Cipta lirik lagu dalam Bahasa Melayu.
 
-    $("videoResult").textContent = result;
+Tajuk: ${title || "Cadangkan tajuk yang sesuai"}
+Gaya muzik: ${style}
+Suasana: ${mood}
+Idea cerita: ${idea}
 
-    if (currentUser) {
-      await saveProject("Prompt video", result);
-    }
+Hasilkan lirik lengkap dengan susunan:
+Verse 1
+Pre-Chorus
+Chorus
+Verse 2
+Pre-Chorus
+Chorus
+Bridge
+Final Chorus
+
+Pastikan lirik asli, puitis, mempunyai maksud mendalam
+dan sesuai dinyanyikan.
+`;
+
+    const lyrics = await askCOARI([
+      { role: "user", content: prompt }
+    ]);
+
+    latestGeneratedLyrics = lyrics;
+
+    result.innerHTML = "";
+    const text = document.createElement("div");
+    text.textContent = lyrics;
+
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Salin Lirik";
+    copyButton.addEventListener("click", () => copyText(lyrics));
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "Simpan ke Projek";
+    saveButton.addEventListener("click", async () => {
+      const saved = await saveProject(
+        title || "Lirik Lagu COARI",
+        lyrics
+      );
+
+      if (saved) alert("Lirik berjaya disimpan ke Projek.");
+    });
+
+    actions.append(copyButton, saveButton);
+    result.append(text, actions);
 
   } catch (error) {
-    console.error(error);
-    $("videoResult").textContent = "Gagal menjana prompt video.";
+    console.error("Lyrics error:", error);
+    if (result) {
+      result.textContent = "Gagal menghasilkan lirik: " + error.message;
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = "Bina Lirik Lagu";
+  }
+});
+
+/* =========================================
+   19. AI VIDEO — GENERATE PROMPT
+========================================= */
+
+$("makeVideo")?.addEventListener("click", async () => {
+  const promptInput = $("videoPrompt");
+  const result = $("videoResult");
+  const button = $("makeVideo");
+  const idea = promptInput?.value.trim();
+
+  if (!idea) {
+    alert("Ceritakan video yang anda mahu hasilkan dahulu.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Sedang membina prompt...";
+
+  result?.classList.remove("hidden");
+  if (result) result.textContent = "COARI sedang menyediakan prompt video...";
+
+  try {
+    const prompt = `
+Bina prompt video AI yang terperinci berdasarkan idea berikut:
+
+${idea}
+
+Sediakan:
+1. Visual dan suasana
+2. Subjek utama
+3. Pergerakan kamera
+4. Pencahayaan
+5. Gaya visual
+6. Pergerakan dan aksi
+7. Tempoh dan nisbah video yang dicadangkan
+
+Tulis prompt akhir yang boleh digunakan dalam penjana video AI.
+`;
+
+    const videoPrompt = await askCOARI([
+      { role: "user", content: prompt }
+    ]);
+
+    result.innerHTML = "";
+
+    const text = document.createElement("div");
+    text.textContent = videoPrompt;
+
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Salin Prompt";
+    copyButton.addEventListener("click", () => copyText(videoPrompt));
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "Simpan ke Projek";
+    saveButton.addEventListener("click", async () => {
+      const saved = await saveProject("Prompt Video COARI", videoPrompt);
+      if (saved) alert("Prompt video berjaya disimpan.");
+    });
+
+    actions.append(copyButton, saveButton);
+    result.append(text, actions);
+
+  } catch (error) {
+    console.error("Video prompt error:", error);
+    if (result) {
+      result.textContent = "Gagal membina prompt: " + error.message;
+    }
   } finally {
     button.disabled = false;
     button.textContent = "Bina Prompt Video";
@@ -620,86 +1304,157 @@ $("generateVideoBtn")?.addEventListener("click", async () => {
 });
 
 /* =========================================
-   AI MUSIC
+   20. AI EDITOR — IMPORT MEDIA
 ========================================= */
 
-$("generateMusicBtn")?.addEventListener("click", async () => {
-  const title = $("musicTitle").value.trim();
-  const prompt = $("musicPrompt").value.trim();
+function clearEditorMedia() {
+  editorMedia.forEach((item) => {
+    if (item.url) URL.revokeObjectURL(item.url);
+  });
 
-  if (!prompt) {
-    alert("Masukkan tema lagu dahulu.");
+  editorMedia = [];
+}
+
+function renderEditorMedia() {
+  const preview = $("editorPreview");
+  if (!preview) return;
+
+  preview.innerHTML = "";
+
+  if (editorMedia.length === 0) {
+    preview.innerHTML = `<p class="empty">Belum ada media dipilih.</p>`;
     return;
   }
 
-  const button = $("generateMusicBtn");
-  button.disabled = true;
-  button.textContent = "Sedang mencipta...";
+  editorMedia.forEach((item) => {
+    const wrapper = document.createElement("div");
 
-  try {
-    const request =
-      "Cipta lirik lagu Bahasa Melayu yang lengkap. " +
-      "Tajuk: " + (title || "Cadangkan tajuk") +
-      ". Arahan dan tema: " + prompt +
-      ". Susun dengan rangkap, korus dan bridge jika sesuai.";
+    let mediaElement;
 
-    const result = await askCOARI(request);
-
-    $("musicResult").textContent = result;
-
-    if (currentUser) {
-      await saveProject(title || "Lirik lagu", result);
+    if (item.file.type.startsWith("video/")) {
+      mediaElement = document.createElement("video");
+      mediaElement.controls = true;
+    } else {
+      mediaElement = document.createElement("img");
+      mediaElement.alt = item.file.name;
     }
 
+    mediaElement.src = item.url;
+
+    const name = document.createElement("small");
+    name.textContent = item.file.name;
+
+    wrapper.append(mediaElement, name);
+    preview.appendChild(wrapper);
+  });
+}
+
+$("editorFiles")?.addEventListener("change", (event) => {
+  const files = Array.from(event.target.files || []);
+
+  clearEditorMedia();
+
+  files.forEach((file) => {
+    if (
+      file.type.startsWith("image/") ||
+      file.type.startsWith("video/")
+    ) {
+      editorMedia.push({
+        file,
+        url: URL.createObjectURL(file)
+      });
+    }
+  });
+
+  renderEditorMedia();
+  event.target.value = "";
+});
+
+$("saveEditProject")?.addEventListener("click", async () => {
+  if (!currentUser) {
+    alert("Sila log masuk dahulu.");
+    openTab("account");
+    return;
+  }
+
+  const text = $("editorText")?.value.trim() || "";
+  const files = editorMedia.map((item) => item.file);
+
+  if (!text && files.length === 0) {
+    alert("Import media atau masukkan teks dahulu.");
+    return;
+  }
+
+  const project = await saveProject(
+    "Bahan AI Editor",
+    text || "Media yang diimport melalui AI Editor."
+  );
+
+  if (!project) return;
+
+  try {
+    for (const file of files) {
+      await uploadProjectFile(project.id, file);
+    }
+
+    alert("Bahan berjaya disimpan ke Projek.");
+
   } catch (error) {
-    console.error(error);
-    $("musicResult").textContent = "Gagal mencipta lirik lagu.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Cipta Lirik";
+    console.error("Editor upload error:", error);
+    alert("Projek disimpan, tetapi ada fail yang gagal dimuat naik: " + error.message);
   }
 });
 
 /* =========================================
-   ACCOUNT
+   21. ACCOUNT — SIGN UP
 ========================================= */
 
-async function updateAccountStatus() {
-  const status = $("accountStatus");
-  if (!status) return;
-
-  if (currentUser) {
-    status.textContent =
-      "Log masuk sebagai " + currentUser.email;
-  } else {
-    status.textContent = "Anda belum log masuk.";
-  }
-}
-
-$("signupBtn")?.addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
+$("signup")?.addEventListener("click", async () => {
+  const email = $("email")?.value.trim();
+  const password = $("password")?.value;
 
   if (!email || !password) {
-    alert("Masukkan e-mel dan kata laluan.");
+    showMessage($("authMessage"), "Masukkan email dan kata laluan.", true);
     return;
   }
 
-  const { error } = await supabaseClient.auth.signUp({
+  if (password.length < 6) {
+    showMessage($("authMessage"), "Kata laluan mestilah sekurang-kurangnya 6 aksara.", true);
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
     email,
     password
   });
 
   if (error) {
-    alert(error.message);
+    showMessage($("authMessage"), error.message, true);
+    return;
+  }
+
+  if (data.session) {
+    showMessage($("authMessage"), "Akaun berjaya didaftarkan dan anda telah log masuk.");
   } else {
-    alert("Pendaftaran berjaya. Semak e-mel jika pengesahan diperlukan.");
+    showMessage(
+      $("authMessage"),
+      "Pendaftaran berjaya. Semak email anda jika pengesahan email diperlukan."
+    );
   }
 });
 
-$("loginBtn")?.addEventListener("click", async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
+/* =========================================
+   22. ACCOUNT — LOGIN
+========================================= */
+
+$("login")?.addEventListener("click", async () => {
+  const email = $("email")?.value.trim();
+  const password = $("password")?.value;
+
+  if (!email || !password) {
+    showMessage($("authMessage"), "Masukkan email dan kata laluan.", true);
+    return;
+  }
 
   const { error } = await supabaseClient.auth.signInWithPassword({
     email,
@@ -707,53 +1462,110 @@ $("loginBtn")?.addEventListener("click", async () => {
   });
 
   if (error) {
-    alert(error.message);
-  } else {
-    alert("Berjaya log masuk ke COARI!");
+    showMessage($("authMessage"), error.message, true);
+    return;
   }
-});
 
-$("logoutBtn")?.addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-  } else {
-    alert("Anda telah log keluar.");
-  }
+  showMessage($("authMessage"), "Log masuk berjaya.");
 });
 
 /* =========================================
-   START COARI
+   23. ACCOUNT — LOGOUT
+========================================= */
+
+$("logout")?.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showMessage($("authMessage"), error.message, true);
+    return;
+  }
+
+  showMessage($("authMessage"), "Anda telah log keluar.");
+});
+
+/* =========================================
+   24. UPDATE ACCOUNT DISPLAY
+========================================= */
+
+function updateAccountDisplay() {
+  const profile = $("accountProfile");
+
+  if (!profile) return;
+
+  if (currentUser) {
+    profile.textContent = `Log masuk sebagai: ${currentUser.email}`;
+  } else {
+    profile.textContent = "Log masuk untuk mengurus akaun dan projek anda.";
+  }
+}
+
+/* =========================================
+   25. AUTH STATE
+========================================= */
+
+async function handleAuthChange(user) {
+  currentUser = user || null;
+
+  updateAccountDisplay();
+
+  if (currentUser) {
+    await loadConversations();
+    await loadProjects();
+  } else {
+    conversations = [];
+    projects = [];
+    activeConversationId = null;
+
+    if ($("sidebarConversationList")) {
+      $("sidebarConversationList").innerHTML =
+        `<p class="empty">Log masuk untuk melihat sejarah.</p>`;
+    }
+
+    renderProjects();
+    resetChat();
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  const user = session?.user || null;
+
+  setTimeout(() => {
+    handleAuthChange(user);
+  }, 0);
+});
+
+/* =========================================
+   26. START COARI
 ========================================= */
 
 async function startCOARI() {
-  const { data } = await supabaseClient.auth.getSession();
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
 
-  currentUser = data.session?.user || null;
+    if (error) throw error;
 
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
+    await handleAuthChange(data.session?.user || null);
 
-    updateAccountStatus();
+    console.log("COARI V11 started successfully.");
 
-    if (currentUser) {
-      loadProjects();
-      loadConversations();
-    } else {
-      $("projectList")?.replaceChildren();
-      $("sidebarConversationList")?.replaceChildren();
-    }
-  });
-
-  updateAccountStatus();
-
-  if (currentUser) {
-    await loadProjects();
-    await loadConversations();
+  } catch (error) {
+    console.error("COARI startup error:", error);
+    showMessage(
+      $("authMessage"),
+      "COARI gagal memulakan sesi: " + error.message,
+      true
+    );
   }
-
-  updateScrollButton();
 }
 
 startCOARI();
+
+/* =========================================
+   27. CLEANUP
+========================================= */
+
+window.addEventListener("beforeunload", () => {
+  clearEditorMedia();
+  window.speechSynthesis?.cancel();
+});
