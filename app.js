@@ -97,8 +97,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
-document.getElementById("profileBtn")?.addEventListener("click", (event) => {
-  if (event.target.id === "profileImage") return;
+document.getElementById("profileBtn")?.addEventListener("click", () => {
   openTab("account");
 });
 
