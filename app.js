@@ -97,6 +97,16 @@ document.querySelectorAll(".tab").forEach((tab) => {
   });
 });
 
+
+/* COARI — LOGIN ICON NAVIGATION */
+
+const loginTopBtn = $("loginTopBtn");
+
+loginTopBtn?.addEventListener("click", () => {
+  openTab("account");
+});
+
+
 $("menuToggle")?.addEventListener("click", () => {
   $("sidebar")?.classList.toggle("open");
 });
@@ -1814,4 +1824,3 @@ window.addEventListener("beforeunload", () => {
     previewImage.src = "";
   });
 })();
-
