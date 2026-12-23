@@ -1667,3 +1667,129 @@ window.addEventListener("beforeunload", () => {
   clearEditorMedia();
   window.speechSynthesis?.cancel();
 });
+
+
+/* =========================================
+   COARI — PROFILE PHOTO SYSTEM
+========================================= */
+
+(function () {
+  const uploadInput = document.getElementById("profileUpload");
+  const profileImage = document.getElementById("profileImage");
+  const profilePlaceholder = document.getElementById("profilePlaceholder");
+
+  if (!uploadInput || !profileImage || !profilePlaceholder) return;
+
+  function showProfilePhoto(url) {
+    if (url) {
+      profileImage.src = url;
+      profileImage.style.display = "block";
+      profilePlaceholder.style.display = "none";
+    } else {
+      profileImage.removeAttribute("src");
+      profileImage.style.display = "none";
+      profilePlaceholder.style.display = "flex";
+    }
+  }
+
+  async function loadProfilePhoto(user) {
+    if (!user) {
+      showProfilePhoto(null);
+      return;
+    }
+
+    const path = user.user_metadata?.avatar_path;
+
+    if (!path) {
+      showProfilePhoto(null);
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .storage
+      .from(STORAGE_BUCKET)
+      .createSignedUrl(path, 604800);
+
+    if (error) {
+      console.error("Profile photo error:", error.message);
+      showProfilePhoto(null);
+      return;
+    }
+
+    showProfilePhoto(data.signedUrl);
+  }
+
+  uploadInput.addEventListener("change", async function () {
+    const file = uploadInput.files?.[0];
+    if (!file) return;
+
+    if (!currentUser) {
+      alert("Sila log masuk dahulu.");
+      uploadInput.value = "";
+      return;
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert("Sila pilih gambar JPG, PNG atau WEBP.");
+      uploadInput.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Saiz gambar maksimum ialah 5MB.");
+      uploadInput.value = "";
+      return;
+    }
+
+    const extension = file.type.split("/")[1];
+    const filePath =
+      currentUser.id + "/profile/avatar-" +
+      Date.now() + "." + extension;
+
+    try {
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: updateData, error: updateError } =
+        await supabaseClient.auth.updateUser({
+          data: { avatar_path: filePath }
+        });
+
+      if (updateError) throw updateError;
+
+      await loadProfilePhoto(updateData.user);
+
+      alert("Gambar profil berjaya disimpan!");
+    } catch (error) {
+      console.error("Profile upload error:", error);
+      alert("Gambar belum berjaya disimpan: " + error.message);
+    } finally {
+      uploadInput.value = "";
+    }
+  });
+
+  supabaseClient.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT") {
+      showProfilePhoto(null);
+    } else if (session?.user) {
+      loadProfilePhoto(session.user);
+    }
+  });
+
+  supabaseClient.auth.getSession().then(function ({ data }) {
+    loadProfilePhoto(data.session?.user || null);
+  });
+})();
