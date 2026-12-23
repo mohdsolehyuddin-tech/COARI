@@ -1810,6 +1810,7 @@ window.addEventListener("beforeunload", () => {
 
     previewImage.src = imageUrl;
     overlay.classList.add("active");
+     console.log("COARI PREVIEW OPENED");
   });
 
   overlay.addEventListener("click", function () {
