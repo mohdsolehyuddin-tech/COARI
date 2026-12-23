@@ -1806,7 +1806,7 @@ window.addEventListener("beforeunload", () => {
 
     const imageUrl = profileImage.getAttribute("src");
 
-    if (!imageUrl || profileImage.style.display === "none") return;
+     if (!imageUrl) return;
 
     previewImage.src = imageUrl;
     overlay.classList.add("active");
