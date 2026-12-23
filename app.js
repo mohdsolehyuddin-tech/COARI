@@ -1793,11 +1793,12 @@ window.addEventListener("beforeunload", () => {
 /* COARI — ENLARGE PROFILE PHOTO */
 
 (function () {
+  const profileBtn = document.getElementById("profileBtn");
   const profileImage = document.getElementById("profileImage");
   const overlay = document.getElementById("profilePreviewOverlay");
   const previewImage = document.getElementById("profilePreviewImage");
 
-  if (!profileImage || !overlay || !previewImage) return;
+  if (!profileBtn || !profileImage || !overlay || !previewImage) return;
 
   profileImage.style.pointerEvents = "auto";
   profileImage.style.cursor = "zoom-in";
