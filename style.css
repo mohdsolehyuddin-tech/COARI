@@ -1355,3 +1355,29 @@ hr {
   box-shadow: 0 0 16px #8b45ff;
 }
 
+
+/* COARI — LOGIN ICON SIZE FIX */
+
+.topbar-actions .login-top-btn {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #21103f, #101b3b) !important;
+  border: 2px solid #8b45ff !important;
+  box-shadow: 0 0 12px #8b45ff88 !important;
+  color: #c77dff !important;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.topbar-actions .login-top-btn svg {
+  width: 27px;
+  height: 27px;
+  pointer-events: none;
+}
+
+
