@@ -1800,16 +1800,13 @@ window.addEventListener("beforeunload", () => {
 
   if (!profileBtn || !profileImage || !overlay || !previewImage) return;
 
-  profileImage.style.pointerEvents = "auto";
-  profileImage.style.cursor = "zoom-in";
-
-  profileImage.addEventListener("click", function (event) {
+  profileBtn.addEventListener("click", function (event) {
     event.preventDefault();
     event.stopPropagation();
 
     const imageUrl = profileImage.getAttribute("src");
 
-    if (!imageUrl) return;
+    if (!imageUrl || profileImage.style.display === "none") return;
 
     previewImage.src = imageUrl;
     overlay.classList.add("active");
