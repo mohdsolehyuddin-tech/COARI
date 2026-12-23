@@ -1790,33 +1790,28 @@ window.addEventListener("beforeunload", () => {
   });
 })();
 
+
 /* COARI — ENLARGE PROFILE PHOTO */
 
 (function () {
-  const profileBtn = document.getElementById("profileBtn");
   const profileImage = document.getElementById("profileImage");
   const overlay = document.getElementById("profilePreviewOverlay");
   const previewImage = document.getElementById("profilePreviewImage");
 
-  if (!profileBtn || !profileImage || !overlay || !previewImage) return;
+  if (!profileImage || !overlay || !previewImage) return;
 
-  profileBtn.addEventListener("click", function (event) {
-    event.preventDefault();
+  profileImage.addEventListener("click", function (event) {
     event.stopPropagation();
 
-    const imageUrl = profileImage.getAttribute("src");
-     alert("URL gambar: " + (imageUrl ? "ADA" : "KOSONG"));
+    if (!profileImage.src) return;
 
-     if (!imageUrl) return;
-
-    previewImage.src = imageUrl;
+    previewImage.src = profileImage.src;
     overlay.classList.add("active");
-     console.log("COARI PREVIEW OPENED");
   });
 
   overlay.addEventListener("click", function () {
-     alert("Klik avatar dikesan!");
     overlay.classList.remove("active");
     previewImage.src = "";
   });
 })();
+
