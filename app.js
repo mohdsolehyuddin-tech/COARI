@@ -1805,6 +1805,7 @@ window.addEventListener("beforeunload", () => {
     event.stopPropagation();
 
     const imageUrl = profileImage.getAttribute("src");
+     alert("URL gambar: " + (imageUrl ? "ADA" : "KOSONG"));
 
      if (!imageUrl) return;
 
