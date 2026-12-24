@@ -264,7 +264,17 @@ function addChatMessage(role, content, save = false) {
 
   const bubble = document.createElement("div");
   bubble.className = `bubble ${role === "user" ? "user" : "bot"}`;
+  if (role === "user") {
   bubble.textContent = content;
+} else {
+  const formatted = renderCoariMarkdown(content);
+
+  if (formatted !== null) {
+    bubble.innerHTML = formatted;
+  } else {
+    bubble.textContent = content;
+  }
+}
 
   chatLog.appendChild(bubble);
 
