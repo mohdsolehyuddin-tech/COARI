@@ -244,6 +244,18 @@ function scrollChatToBottom() {
   chatLog.scrollTop = chatLog.scrollHeight;
 }
 
+/* COARI — SAFE MARKDOWN RENDERER */
+
+function renderCoariMarkdown(content) {
+  if (!window.marked || !window.DOMPurify) {
+    return null;
+  }
+
+  const html = marked.parse(content || "");
+
+  return DOMPurify.sanitize(html);
+}
+
 function addChatMessage(role, content, save = false) {
   const chatLog = $("chatLog");
   if (!chatLog) return null;
