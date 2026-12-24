@@ -969,16 +969,27 @@ $("chatForm")?.addEventListener("submit", async (event) => {
 
     $("chatLog")?.appendChild(streamingBubble);
     scrollChatToBottom();
-
+    
+    let streamingContent = "";
+    
     const answer = await askCOARI(
       history || [
-        { role: "user", content: userText }
-      ],
-      (chunk) => {
-        streamingBubble.textContent += chunk;
-        scrollChatToBottom();
-        updateScrollDownButton();
-      }
+    { role: "user", content: userText }
+    ],
+    (chunk) => {
+  streamingContent += chunk;
+
+  const formatted = renderCoariMarkdown(streamingContent);
+
+  if (formatted !== null) {
+    streamingBubble.innerHTML = formatted;
+  } else {
+    streamingBubble.textContent = streamingContent;
+  }
+
+  scrollChatToBottom();
+  updateScrollDownButton();
+}
     );
 
     streamingBubble.remove();
