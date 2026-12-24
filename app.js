@@ -323,11 +323,11 @@ function addChatMessage(role, content, save = false) {
         </svg>
       </button>
     `;
-
-    actions.querySelector('[data-action="copy"]')
-      .addEventListener("click", () => {
-        copyText(content);
-      });
+actions.querySelector('[data-action="copy"]')
+  .addEventListener("click", () => {
+    const plainText = bubble.innerText;
+    copyText(plainText);
+  });
 
     const likeBtn = actions.querySelector('[data-action="like"]');
     const dislikeBtn = actions.querySelector('[data-action="dislike"]');
