@@ -1446,4 +1446,90 @@ hr {
   white-space: pre;
 }
 
+/* =========================================
+   COARI — AI GLOW THINKING ANIMATION
+========================================= */
+
+.coari-thinking {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px;
+  padding: 0 !important;
+  margin: 8px 0 !important;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
+/* Glow utama */
+
+.coari-thinking::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #e5c7ff 0%,
+    #a000ff 40%,
+    #6500ff 70%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 8px #a000ff,
+    0 0 18px #a000ff,
+    0 0 30px #6500ff;
+  animation: coariGlowPulse 1.8s ease-in-out infinite;
+}
+
+/* Titik orbit */
+
+.coari-thinking::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  top: 2px;
+  left: 50%;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #00dfff;
+  box-shadow:
+    0 0 7px #00dfff,
+    0 0 14px #00dfff;
+  transform-origin: 3.5px 22px;
+  animation: coariGlowOrbit 1.5s linear infinite;
+}
+
+/* Denyutan cahaya */
+
+@keyframes coariGlowPulse {
+  0%, 100% {
+    transform: scale(.75);
+    opacity: .65;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* Pergerakan titik */
+
+@keyframes coariGlowOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 
