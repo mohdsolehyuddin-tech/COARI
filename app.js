@@ -1046,6 +1046,7 @@ $("chatForm")?.addEventListener("submit", async (event) => {
 
   if (formatted !== null) {
     streamingBubble.innerHTML = formatted;
+    addCoariCodeButtons(streamingBubble);
   } else {
     streamingBubble.textContent = streamingContent;
   }
