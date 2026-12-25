@@ -263,6 +263,13 @@ function renderCoariMarkdown(content) {
 
 function addCoariCodeButtons(container) {
   if (!container) return;
+if (window.hljs) {
+  container.querySelectorAll("pre code").forEach((code) => {
+    if (!code.classList.contains("hljs")) {
+      window.hljs.highlightElement(code);
+    }
+  });
+}
 
   const codeBlocks = container.querySelectorAll("pre > code");
 
