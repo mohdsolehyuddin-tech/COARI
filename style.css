@@ -1387,7 +1387,7 @@ hr {
   width: 100%;
   margin: 12px 0;
   overflow: hidden;
-  border: 1px solid #343447;
+  border: none;
   border-radius: 12px;
   background: #101018;
 }
