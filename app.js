@@ -251,9 +251,72 @@ function renderCoariMarkdown(content) {
     return null;
   }
 
-  const html = marked.parse(content || "");
+  const html = window.marked.parse(content || "", {
+    gfm: true,
+    breaks: true
+  });
 
-  return DOMPurify.sanitize(html);
+  return window.DOMPurify.sanitize(html);
+}
+
+/* COARI — CODE BLOCK COPY BUTTON */
+
+function addCoariCodeButtons(container) {
+  if (!container) return;
+
+  const codeBlocks = container.querySelectorAll("pre > code");
+
+  codeBlocks.forEach((code) => {
+    const pre = code.parentElement;
+
+    if (
+      !pre ||
+      pre.parentElement.classList.contains("coari-code-block")
+    ) {
+      return;
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "coari-code-block";
+
+    const header = document.createElement("div");
+    header.className = "coari-code-header";
+
+    const language = document.createElement("span");
+    language.className = "coari-code-language";
+
+    const className = Array.from(code.classList)
+      .find((name) => name.startsWith("language-"));
+
+    language.textContent = className
+      ? className.replace("language-", "").toUpperCase()
+      : "CODE";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "coari-code-copy";
+    copyButton.textContent = "Salin Kod";
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await copyText(code.textContent);
+        copyButton.textContent = "Disalin ✓";
+
+        setTimeout(() => {
+          copyButton.textContent = "Salin Kod";
+        }, 1500);
+      } catch (error) {
+        console.error("Gagal menyalin kod:", error);
+      }
+    });
+
+    header.appendChild(language);
+    header.appendChild(copyButton);
+
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(header);
+    wrapper.appendChild(pre);
+  });
 }
 
 function addChatMessage(role, content, save = false) {
@@ -261,21 +324,21 @@ function addChatMessage(role, content, save = false) {
   if (!chatLog) return null;
 
   chatLog.querySelector(".welcome-message")?.remove();
-
   const bubble = document.createElement("div");
   bubble.className = `bubble ${role === "user" ? "user" : "bot"}`;
+
   if (role === "user") {
-  bubble.textContent = content;
-} else {
-  const formatted = renderCoariMarkdown(content);
-
-  if (formatted !== null) {
-    bubble.innerHTML = formatted;
-  } else {
     bubble.textContent = content;
-  }
-}
+  } else {
+    const formatted = renderCoariMarkdown(content);
 
+    if (formatted !== null) {
+      bubble.innerHTML = formatted;
+      addCoariCodeButtons(bubble);
+    } else {
+      bubble.textContent = content;
+    }
+  }
   chatLog.appendChild(bubble);
 
   if (role !== "user") {
