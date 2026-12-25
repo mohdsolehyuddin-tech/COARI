@@ -300,22 +300,42 @@ if (window.hljs) {
       : "CODE";
 
     const copyButton = document.createElement("button");
-    copyButton.type = "button";
-    copyButton.className = "coari-code-copy";
-    copyButton.textContent = "Salin Kod";
+copyButton.type = "button";
+copyButton.className = "coari-code-copy";
+copyButton.title = "Salin kod";
+copyButton.setAttribute("aria-label", "Salin kod");
 
-    copyButton.addEventListener("click", async () => {
-      try {
-        await copyText(code.textContent);
-        copyButton.textContent = "Disalin ✓";
+const copyIcon = `
+  <svg viewBox="0 0 24 24" width="18" height="18"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="8" width="13" height="13" rx="2"/>
+    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+  </svg>
+`;
 
-        setTimeout(() => {
-          copyButton.textContent = "Salin Kod";
-        }, 1500);
-      } catch (error) {
-        console.error("Gagal menyalin kod:", error);
-      }
-    });
+const checkIcon = `
+  <svg viewBox="0 0 24 24" width="18" height="18"
+       fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="m5 12 5 5L20 7"/>
+  </svg>
+`;
+
+copyButton.innerHTML = copyIcon;
+
+copyButton.addEventListener("click", async () => {
+  try {
+    await copyText(code.textContent);
+    copyButton.innerHTML = checkIcon;
+
+    setTimeout(() => {
+      copyButton.innerHTML = copyIcon;
+    }, 1500);
+  } catch (error) {
+    console.error("Gagal menyalin kod:", error);
+  }
+});
 
     header.appendChild(language);
     header.appendChild(copyButton);
