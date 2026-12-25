@@ -801,7 +801,7 @@ $("sidebarNewChat")?.addEventListener("click", createNewConversation);
 
 async function askCOARI(messages, onToken) {
   const COARI_WORKER_URL =
-    "https://coari-ai-studio-v2.coari-studio.workers.dev";
+    "https://coari-ai-chat-api.coari-studio.workers.dev";
 
   const response = await fetch(COARI_WORKER_URL, {
     method: "POST",
