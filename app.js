@@ -1055,6 +1055,7 @@ $("chatForm")?.addEventListener("submit", async (event) => {
 
     streamingBubble = document.createElement("div");
     streamingBubble.className = "bubble bot";
+    streamingBubble.classList.add("coari-thinking");
     streamingBubble.textContent = "";
 
     $("chatLog")?.appendChild(streamingBubble);
@@ -1068,6 +1069,9 @@ $("chatForm")?.addEventListener("submit", async (event) => {
     ],
     (chunk) => {
   streamingContent += chunk;
+  if (streamingBubble.classList.contains("coari-thinking")) {
+  streamingBubble.classList.remove("coari-thinking");
+}
 
   const formatted = renderCoariMarkdown(streamingContent);
 
