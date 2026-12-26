@@ -618,7 +618,8 @@ function addChatMessage(
       </button>
     `;
 
-    actions.querySelector('[data-action="copy"]')
+    
+actions.querySelector('[data-action="copy"]')
   .addEventListener("click", async () => {
     const copyContent = bubble.cloneNode(true);
 
@@ -626,21 +627,59 @@ function addChatMessage(
       "button, .message-actions, .message-time"
     ).forEach(element => element.remove());
 
-    const html = copyContent.innerHTML;
-    const plainText = copyContent.innerText || copyContent.textContent || "";
+    function convertToWhatsAppBold(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return node.textContent;
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        return "";
+      }
+
+      const tag = node.tagName.toLowerCase();
+
+      const content = Array.from(node.childNodes)
+        .map(convertToWhatsAppBold)
+        .join("");
+
+      if (
+        ["strong", "b", "h1", "h2", "h3", "h4", "h5", "h6"]
+          .includes(tag)
+      ) {
+        return `*${content.trim()}*`;
+      }
+
+      if (tag === "li") {
+        return "• " + content.trim() + "\n";
+      }
+
+      if (tag === "p" || tag === "div" || tag === "blockquote") {
+        return content + "\n\n";
+      }
+
+      if (tag === "br") {
+        return "\n";
+      }
+
+      return content;
+    }
+
+    const plainText = copyContent.innerText ||
+      copyContent.textContent || "";
+
+    const whatsappText = Array.from(copyContent.childNodes)
+      .map(convertToWhatsAppBold)
+      .join("")
+      .trim();
 
     try {
-      const clipboardItem = new ClipboardItem({
-        "text/html": new Blob([html], { type: "text/html" }),
-        "text/plain": new Blob([plainText.trim()], { type: "text/plain" })
-      });
-
-      await navigator.clipboard.write([clipboardItem]);
+      await navigator.clipboard.writeText(whatsappText);
       alert("Teks berjaya disalin.");
     } catch (error) {
       alert("Salinan gagal. Sila cuba semula.");
     }
   });
+
 
     const likeBtn = actions.querySelector('[data-action="like"]');
     const dislikeBtn = actions.querySelector('[data-action="dislike"]');
@@ -697,8 +736,9 @@ function addChatMessage(
    8. COPY TEXT
 ========================================= */
 
+
 async function copyText(text) {
-  const plainText = String(text);
+  const plainText = String(text ?? "");
 
   try {
     await navigator.clipboard.writeText(plainText);
@@ -717,6 +757,7 @@ async function copyText(text) {
       : "Tidak berjaya menyalin teks.");
   }
 }
+
 
 
 /* =========================================
