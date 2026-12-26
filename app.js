@@ -618,46 +618,55 @@ function addChatMessage(
       </button>
     `;
 
-  actions.querySelector('[data-action="copy"]')
-  .addEventListener("click", async () => {
-    const copyContent = bubble.cloneNode(true);
+  
+    actions.querySelector('[data-action="copy"]')
+      .addEventListener("click", async () => {
+        const copyContent = bubble.cloneNode(true);
 
-    copyContent.querySelectorAll(
-      "button, .message-actions, .message-time"
-    ).forEach(element => element.remove());
+        copyContent.querySelectorAll(
+          "button, .message-actions, .message-time"
+        ).forEach(element => element.remove());
 
-    const htmlContent = copyContent.innerHTML;
-    const textContent = copyContent.innerText ||
-      copyContent.textContent || "";
+        const htmlContent = `
+          <!DOCTYPE html>
+          <html>
+          <body>
+            ${copyContent.innerHTML}
+          </body>
+          </html>
+        `;
 
-    try {
-      if (navigator.clipboard.write && window.ClipboardItem) {
-        const clipboardItem = new ClipboardItem({
-          "text/html": new Blob(
+        const textContent = copyContent.innerText ||
+          copyContent.textContent || "";
+
+        try {
+          const htmlBlob = new Blob(
             [htmlContent],
             { type: "text/html" }
-          ),
-          "text/plain": new Blob(
+          );
+
+          const textBlob = new Blob(
             [textContent],
             { type: "text/plain" }
-          )
-        });
+          );
 
-        await navigator.clipboard.write([clipboardItem]);
-      } else {
-        await navigator.clipboard.writeText(textContent);
-      }
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                "text/html": htmlBlob,
+                "text/plain": textBlob
+              })
+            ]);
+          } else {
+            await navigator.clipboard.writeText(textContent);
+          }
 
-      alert("Teks berjaya disalin.");
-    } catch (error) {
-      try {
-        await navigator.clipboard.writeText(textContent);
-        alert("Teks disalin dalam format biasa.");
-      } catch {
-        alert("Salinan gagal. Sila cuba semula.");
-      }
-    }
-  });
+          alert("Teks berjaya disalin.");
+        } catch (error) {
+          alert("Salinan gagal. Sila cuba semula.");
+        }
+      });
+
 
     const likeBtn = actions.querySelector('[data-action="like"]');
     const dislikeBtn = actions.querySelector('[data-action="dislike"]');
