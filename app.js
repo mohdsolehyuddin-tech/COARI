@@ -69,6 +69,28 @@ function formatDate(value) {
   });
 }
 
+/* COARI — FORMAT MASA DAN TARIKH CHAT */
+
+function formatChatTimestamp(value) {
+  const date = value ? new Date(value) : new Date();
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  const time = date.toLocaleTimeString("ms-MY", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  });
+
+  const day = date.toLocaleDateString("ms-MY", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+
+  return `${time} · ${day}`;
+}
+
 function makeId() {
   return crypto.randomUUID
     ? crypto.randomUUID()
@@ -356,11 +378,13 @@ copyButton.addEventListener("click", async () => {
   });
 }
 
-function addChatMessage(role, content, save = false, autoScroll = true) {
+
+function addChatMessage(role, content, save = false, autoScroll = true, createdAt = null) {
   const chatLog = $("chatLog");
   if (!chatLog) return null;
 
   chatLog.querySelector(".welcome-message")?.remove();
+
   const bubble = document.createElement("div");
   bubble.className = `bubble ${role === "user" ? "user" : "bot"}`;
 
@@ -376,7 +400,24 @@ function addChatMessage(role, content, save = false, autoScroll = true) {
       bubble.textContent = content;
     }
   }
+
   chatLog.appendChild(bubble);
+
+  // MASA DAN TARIKH KECIL
+  const messageTime = document.createElement("div");
+  messageTime.className = "message-time";
+  messageTime.textContent = formatChatTimestamp(createdAt || new Date());
+
+  messageTime.style.fontSize = "10px";
+  messageTime.style.opacity = "0.65";
+  messageTime.style.lineHeight = "1.4";
+  messageTime.style.marginTop = "3px";
+  messageTime.style.marginBottom = "6px";
+  messageTime.style.padding = "0 4px";
+  messageTime.style.alignSelf = role === "user" ? "flex-end" : "flex-start";
+  messageTime.style.textAlign = role === "user" ? "right" : "left";
+
+  chatLog.appendChild(messageTime);
 
   if (role !== "user") {
     const actions = document.createElement("div");
@@ -423,22 +464,22 @@ function addChatMessage(role, content, save = false, autoScroll = true) {
         </svg>
       </button>
     `;
-actions.querySelector('[data-action="copy"]')
-  .addEventListener("click", () => {
-    const plainText = bubble.innerText;
-    copyText(plainText);
-  });
+
+    actions.querySelector('[data-action="copy"]')
+      .addEventListener("click", () => {
+        copyText(bubble.innerText);
+      });
 
     const likeBtn = actions.querySelector('[data-action="like"]');
     const dislikeBtn = actions.querySelector('[data-action="dislike"]');
 
     likeBtn.addEventListener("click", () => {
-      const active = likeBtn.classList.toggle("active");
+      likeBtn.classList.toggle("active");
       dislikeBtn.classList.remove("active");
     });
 
     dislikeBtn.addEventListener("click", () => {
-      const active = dislikeBtn.classList.toggle("active");
+      dislikeBtn.classList.toggle("active");
       likeBtn.classList.remove("active");
     });
 
@@ -463,11 +504,11 @@ actions.querySelector('[data-action="copy"]')
     chatLog.appendChild(actions);
   }
 
-   if (autoScroll) {
-scrollChatToBottom();
-}
+  if (autoScroll) {
+    scrollChatToBottom();
+  }
 
-updateScrollDownButton();
+  updateScrollDownButton();
 
   return bubble;
 }
@@ -489,11 +530,18 @@ function renderConversationMessages(messages) {
   }
 
   messages.forEach((message) => {
-    addChatMessage(message.role, message.content);
+    addChatMessage(
+      message.role,
+      message.content,
+      false,
+      false,
+      message.created_at
+    );
   });
 
   scrollChatToBottom();
 }
+
 
 /* =========================================
    8. COPY TEXT
@@ -748,21 +796,23 @@ async function createConversation(title = "Perbualan baharu") {
 async function saveChatMessage(conversationId, role, content) {
   if (!currentUser || !conversationId) return false;
 
-  const { error } = await supabaseClient
+  const { data, error } = await supabaseClient
     .from("messages")
     .insert({
       conversation_id: conversationId,
       user_id: currentUser.id,
       role,
       content
-    });
+    })
+    .select("created_at")
+    .single();
 
   if (error) {
     console.error("Save message:", error);
     return false;
   }
 
-  return true;
+  return data;
 }
 
 async function loadConversations() {
@@ -1054,7 +1104,11 @@ $("chatForm")?.addEventListener("submit", async (event) => {
       activeConversationId = conversation.id;
     }
 
-    await saveChatMessage(activeConversationId, "user", userText);
+  const userSaved = await saveChatMessage(
+  activeConversationId,
+  "user",
+  userText
+);
 
     const { data: history, error: historyError } = await supabaseClient
       .from("messages")
@@ -1105,7 +1159,11 @@ scrollChatToMessageTop(streamingBubble);
 
    addChatMessage("assistant", answer, false, false);
 
-    await saveChatMessage(activeConversationId, "assistant", answer);
+    const assistantSaved = await saveChatMessage(
+  activeConversationId,
+  "assistant",
+  answer
+);
     await loadConversations();
 
   } catch (error) {
