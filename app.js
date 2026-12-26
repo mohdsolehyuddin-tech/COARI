@@ -384,11 +384,6 @@ resizeChatInput();
    7. CHAT DISPLAY
 ========================================= */
 
-
-/* =========================================
-   7. CHAT DISPLAY
-========================================= */
-
 function scrollChatToBottom() {
   const chatLog = $("chatLog");
   if (!chatLog) return;
