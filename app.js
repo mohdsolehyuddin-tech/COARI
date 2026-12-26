@@ -424,7 +424,7 @@ function addChatMessage(role, content, save = false, autoScroll = true, createdA
     actions.className = "message-actions";
      actions.className = "message-actions";
 
-actions.style.setProperty("margin-top", "10px", "important");
+actions.style.setProperty("margin-top", "0px", "important");
 actions.style.setProperty("padding-top", "0px", "important");
 actions.style.display = "flex";
 actions.style.alignItems = "center";
