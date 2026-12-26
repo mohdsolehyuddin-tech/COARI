@@ -244,6 +244,16 @@ function scrollChatToBottom() {
   chatLog.scrollTop = chatLog.scrollHeight;
 }
 
+function scrollChatToMessageTop(message) {
+  const chatLog = $("chatLog");
+  if (!chatLog || !message) return;
+
+  const chatRect = chatLog.getBoundingClientRect();
+  const messageRect = message.getBoundingClientRect();
+
+  chatLog.scrollTop += messageRect.top - chatRect.top;
+}
+
 /* COARI — SAFE MARKDOWN RENDERER */
 
 function renderCoariMarkdown(content) {
@@ -346,7 +356,7 @@ copyButton.addEventListener("click", async () => {
   });
 }
 
-function addChatMessage(role, content, save = false) {
+function addChatMessage(role, content, save = false, autoScroll = true) {
   const chatLog = $("chatLog");
   if (!chatLog) return null;
 
@@ -453,8 +463,11 @@ actions.querySelector('[data-action="copy"]')
     chatLog.appendChild(actions);
   }
 
-  scrollChatToBottom();
-  updateScrollDownButton();
+   if (autoScroll) {
+scrollChatToBottom();
+}
+
+updateScrollDownButton();
 
   return bubble;
 }
@@ -1059,7 +1072,7 @@ $("chatForm")?.addEventListener("submit", async (event) => {
     streamingBubble.textContent = "";
 
     $("chatLog")?.appendChild(streamingBubble);
-    scrollChatToBottom();
+scrollChatToMessageTop(streamingBubble);
     
     let streamingContent = "";
     
@@ -1067,11 +1080,12 @@ $("chatForm")?.addEventListener("submit", async (event) => {
       history || [
     { role: "user", content: userText }
     ],
-    (chunk) => {
+   (chunk) => {
   streamingContent += chunk;
+
   if (streamingBubble.classList.contains("coari-thinking")) {
-  streamingBubble.classList.remove("coari-thinking");
-}
+    streamingBubble.classList.remove("coari-thinking");
+  }
 
   const formatted = renderCoariMarkdown(streamingContent);
 
@@ -1082,15 +1096,14 @@ $("chatForm")?.addEventListener("submit", async (event) => {
     streamingBubble.textContent = streamingContent;
   }
 
-  scrollChatToBottom();
   updateScrollDownButton();
 }
-    );
+);
 
     streamingBubble.remove();
     streamingBubble = null;
 
-    addChatMessage("assistant", answer);
+   addChatMessage("assistant", answer, false, false);
 
     await saveChatMessage(activeConversationId, "assistant", answer);
     await loadConversations();
