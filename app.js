@@ -98,6 +98,131 @@ function makeId() {
 }
 
 /* =========================================
+   GOOGLE SEARCH — GROUNDING HELPERS
+========================================= */
+
+function packGroundingAnswer(answer, grounding) {
+  if (!grounding) return answer;
+
+  try {
+    const bytes = new TextEncoder().encode(
+      JSON.stringify(grounding)
+    );
+
+    let binary = "";
+
+    bytes.forEach((byte) => {
+      binary += String.fromCharCode(byte);
+    });
+
+    const encoded = btoa(binary);
+
+    return `${answer}\n\n<!--COARI_GROUNDING:${encoded}-->`;
+  } catch (error) {
+    console.error("GROUNDING_PACK_ERROR", error);
+    return answer;
+  }
+}
+
+function unpackGroundingAnswer(content) {
+  const original = String(content || "");
+
+  const match = original.match(
+    /\n?<!--COARI_GROUNDING:([A-Za-z0-9+/=]+)-->\s*$/
+  );
+
+  if (!match) {
+    return {
+      text: original,
+      grounding: null
+    };
+  }
+
+  try {
+    const binary = atob(match[1]);
+
+    const bytes = Uint8Array.from(
+      binary,
+      (char) => char.charCodeAt(0)
+    );
+
+    const grounding = JSON.parse(
+      new TextDecoder().decode(bytes)
+    );
+
+    return {
+      text: original.replace(match[0], "").trimEnd(),
+      grounding
+    };
+  } catch (error) {
+    console.error("GROUNDING_UNPACK_ERROR", error);
+
+    return {
+      text: original,
+      grounding: null
+    };
+  }
+}
+
+function renderGroundingPanel(container, grounding) {
+  if (!grounding) return;
+
+  const chunks = grounding.groundingChunks || [];
+  const searchHTML =
+    grounding.searchEntryPoint?.renderedContent;
+
+  if (!chunks.length && !searchHTML) return;
+
+  const panel = document.createElement("div");
+  panel.className = "coari-grounding-panel";
+  panel.style.marginTop = "14px";
+  panel.style.paddingTop = "10px";
+  panel.style.borderTop = "1px solid #444";
+
+  const heading = document.createElement("div");
+  heading.textContent = "Sumber web";
+  heading.style.fontWeight = "600";
+  heading.style.marginBottom = "8px";
+
+  panel.appendChild(heading);
+
+  chunks.forEach((chunk) => {
+    const web = chunk.web;
+    if (!web?.uri) return;
+
+    try {
+      const url = new URL(web.uri);
+
+      if (!["https:", "http:"].includes(url.protocol)) return;
+
+      const link = document.createElement("a");
+      link.href = url.href;
+      link.textContent = web.title || url.hostname;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.style.display = "block";
+      link.style.marginBottom = "7px";
+
+      panel.appendChild(link);
+    } catch (_) {}
+  });
+
+  if (searchHTML) {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-same-origin");
+    frame.srcdoc = searchHTML;
+    frame.title = "Cadangan Google Search";
+    frame.style.width = "100%";
+    frame.style.height = "110px";
+    frame.style.border = "0";
+
+    panel.appendChild(frame);
+  }
+
+  container.appendChild(panel);
+}
+
+/* =========================================
    4. NAVIGATION TABS
 ========================================= */
 
@@ -259,6 +384,11 @@ resizeChatInput();
    7. CHAT DISPLAY
 ========================================= */
 
+
+/* =========================================
+   7. CHAT DISPLAY
+========================================= */
+
 function scrollChatToBottom() {
   const chatLog = $("chatLog");
   if (!chatLog) return;
@@ -295,13 +425,14 @@ function renderCoariMarkdown(content) {
 
 function addCoariCodeButtons(container) {
   if (!container) return;
-if (window.hljs) {
-  container.querySelectorAll("pre code").forEach((code) => {
-    if (!code.classList.contains("hljs")) {
-      window.hljs.highlightElement(code);
-    }
-  });
-}
+
+  if (window.hljs) {
+    container.querySelectorAll("pre code").forEach((code) => {
+      if (!code.classList.contains("hljs")) {
+        window.hljs.highlightElement(code);
+      }
+    });
+  }
 
   const codeBlocks = container.querySelectorAll("pre > code");
 
@@ -332,42 +463,42 @@ if (window.hljs) {
       : "CODE";
 
     const copyButton = document.createElement("button");
-copyButton.type = "button";
-copyButton.className = "coari-code-copy";
-copyButton.title = "Salin kod";
-copyButton.setAttribute("aria-label", "Salin kod");
+    copyButton.type = "button";
+    copyButton.className = "coari-code-copy";
+    copyButton.title = "Salin kod";
+    copyButton.setAttribute("aria-label", "Salin kod");
 
-const copyIcon = `
-  <svg viewBox="0 0 24 24" width="14" height="14"
-       fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round">
-    <rect x="8" y="8" width="13" height="13" rx="2"/>
-    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
-  </svg>
-`;
+    const copyIcon = `
+      <svg viewBox="0 0 24 24" width="14" height="14"
+           fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="8" width="13" height="13" rx="2"/>
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+    `;
 
-const checkIcon = `
-  <svg viewBox="0 0 24 24" width="14" height="14"
-       fill="none" stroke="currentColor" stroke-width="2"
-       stroke-linecap="round" stroke-linejoin="round">
-    <path d="m5 12 5 5L20 7"/>
-  </svg>
-`;
+    const checkIcon = `
+      <svg viewBox="0 0 24 24" width="14" height="14"
+           fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12 5 5L20 7"/>
+      </svg>
+    `;
 
-copyButton.innerHTML = copyIcon;
+    copyButton.innerHTML = copyIcon;
 
-copyButton.addEventListener("click", async () => {
-  try {
-    await copyText(code.textContent);
-    copyButton.innerHTML = checkIcon;
+    copyButton.addEventListener("click", async () => {
+      try {
+        await copyText(code.textContent);
+        copyButton.innerHTML = checkIcon;
 
-    setTimeout(() => {
-      copyButton.innerHTML = copyIcon;
-    }, 1500);
-  } catch (error) {
-    console.error("Gagal menyalin kod:", error);
-  }
-});
+        setTimeout(() => {
+          copyButton.innerHTML = copyIcon;
+        }, 1500);
+      } catch (error) {
+        console.error("Gagal menyalin kod:", error);
+      }
+    });
 
     header.appendChild(language);
     header.appendChild(copyButton);
@@ -378,8 +509,15 @@ copyButton.addEventListener("click", async () => {
   });
 }
 
+/* COARI — ADD CHAT MESSAGE */
 
-function addChatMessage(role, content, save = false, autoScroll = true, createdAt = null) {
+function addChatMessage(
+  role,
+  content,
+  save = false,
+  autoScroll = true,
+  createdAt = null
+) {
   const chatLog = $("chatLog");
   if (!chatLog) return null;
 
@@ -388,16 +526,29 @@ function addChatMessage(role, content, save = false, autoScroll = true, createdA
   const bubble = document.createElement("div");
   bubble.className = `bubble ${role === "user" ? "user" : "bot"}`;
 
+  let displayContent = content;
+  let groundingData = null;
+
+  if (role !== "user") {
+    const unpacked = unpackGroundingAnswer(content);
+    displayContent = unpacked.text;
+    groundingData = unpacked.grounding;
+  }
+
   if (role === "user") {
-    bubble.textContent = content;
+    bubble.textContent = displayContent;
   } else {
-    const formatted = renderCoariMarkdown(content);
+    const formatted = renderCoariMarkdown(displayContent);
 
     if (formatted !== null) {
       bubble.innerHTML = formatted;
       addCoariCodeButtons(bubble);
     } else {
-      bubble.textContent = content;
+      bubble.textContent = displayContent;
+    }
+
+    if (groundingData) {
+      renderGroundingPanel(bubble, groundingData);
     }
   }
 
@@ -422,15 +573,15 @@ function addChatMessage(role, content, save = false, autoScroll = true, createdA
   if (role !== "user") {
     const actions = document.createElement("div");
     actions.className = "message-actions";
-     actions.className = "message-actions";
 
-actions.style.setProperty("margin-top", "0px", "important");
-actions.style.setProperty("padding-top", "0px", "important");
-actions.style.display = "flex";
-actions.style.alignItems = "center";
-actions.style.gap = "10px";
+    actions.style.setProperty("margin-top", "0px", "important");
+    actions.style.setProperty("padding-top", "0px", "important");
+    actions.style.display = "flex";
+    actions.style.alignItems = "center";
+    actions.style.gap = "10px";
 
-    const coariGradientId = "coari-gradient-" + Math.random().toString(36).slice(2);
+    const coariGradientId =
+      "coari-gradient-" + Math.random().toString(36).slice(2);
 
     actions.innerHTML = `
       <button class="coari-action-btn" type="button" data-action="like" aria-label="Like">
@@ -474,7 +625,7 @@ actions.style.gap = "10px";
 
     actions.querySelector('[data-action="copy"]')
       .addEventListener("click", () => {
-        copyText(bubble.innerText);
+        copyText(displayContent);
       });
 
     const likeBtn = actions.querySelector('[data-action="like"]');
@@ -492,19 +643,24 @@ actions.style.gap = "10px";
 
     actions.querySelector('[data-action="read"]')
       .addEventListener("click", () => {
-        speakText(content);
+        speakText(displayContent);
       });
 
     actions.querySelector('[data-action="share"]')
       .addEventListener("click", async () => {
         if (navigator.share) {
           try {
-            await navigator.share({ title: "COARI", text: content });
+            await navigator.share({
+              title: "COARI",
+              text: displayContent
+            });
           } catch (error) {
-            if (error.name !== "AbortError") copyText(content);
+            if (error.name !== "AbortError") {
+              copyText(displayContent);
+            }
           }
         } else {
-          copyText(content);
+          copyText(displayContent);
         }
       });
 
@@ -519,6 +675,8 @@ actions.style.gap = "10px";
 
   return bubble;
 }
+
+/* COARI — RESTORE CONVERSATION HISTORY */
 
 function renderConversationMessages(messages) {
   const chatLog = $("chatLog");
@@ -548,7 +706,6 @@ function renderConversationMessages(messages) {
 
   scrollChatToBottom();
 }
-
 
 /* =========================================
    8. COPY TEXT
@@ -958,8 +1115,11 @@ $("sidebarNewChat")?.addEventListener("click", createNewConversation);
 ========================================= */
 
 
+/* =========================================
+   15. AI CHAT — COARI
+========================================= */
 
-async function askCOARI(messages, onToken) {
+async function askCOARI(messages, onToken, onGrounding, enableSearch = false) {
   const COARI_WORKER_URL =
     "https://coari-ai-chat-api.coari-studio.workers.dev";
 
@@ -968,7 +1128,10 @@ async function askCOARI(messages, onToken) {
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ messages })
+    body: JSON.stringify({
+      messages,
+      enableSearch
+    })
   });
 
   if (!response.ok) {
@@ -1008,6 +1171,13 @@ async function askCOARI(messages, onToken) {
         payload = JSON.parse(rawData);
       } catch (_) {
         continue;
+      }
+
+      if (
+        payload.coariGrounding &&
+        typeof onGrounding === "function"
+      ) {
+        onGrounding(payload.coariGrounding);
       }
 
       if (payload.error) {
@@ -1064,6 +1234,10 @@ async function askCOARI(messages, onToken) {
 }
 
 
+/* =========================================
+   CHAT FORM SUBMISSION
+========================================= */
+
 $("chatForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -1111,21 +1285,40 @@ $("chatForm")?.addEventListener("submit", async (event) => {
       activeConversationId = conversation.id;
     }
 
-  const userSaved = await saveChatMessage(
-  activeConversationId,
-  "user",
-  userText
-);
+    await saveChatMessage(
+      activeConversationId,
+      "user",
+      userText
+    );
 
-    const { data: history, error: historyError } = await supabaseClient
-      .from("messages")
-      .select("role, content")
-      .eq("conversation_id", activeConversationId)
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: true })
-      .limit(30);
+    /* Ambil 30 mesej paling terkini */
+
+    const { data: history, error: historyError } =
+      await supabaseClient
+        .from("messages")
+        .select("role, content, created_at")
+        .eq("conversation_id", activeConversationId)
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(30);
 
     if (historyError) throw historyError;
+
+    /* Susun mesej dari lama ke baharu
+       dan bersihkan metadata Google Search */
+
+    const cleanHistory = (history || [])
+      .reverse()
+      .map((message) => {
+        if (message.role !== "assistant") {
+          return message;
+        }
+
+        return {
+          ...message,
+          content: unpackGroundingAnswer(message.content).text
+        };
+      });
 
     streamingBubble = document.createElement("div");
     streamingBubble.className = "bubble bot";
@@ -1133,44 +1326,57 @@ $("chatForm")?.addEventListener("submit", async (event) => {
     streamingBubble.textContent = "";
 
     $("chatLog")?.appendChild(streamingBubble);
-scrollChatToMessageTop(streamingBubble);
-    
+    scrollChatToMessageTop(streamingBubble);
+
     let streamingContent = "";
-    
+    let groundingData = null;
+
     const answer = await askCOARI(
-      history || [
-    { role: "user", content: userText }
-    ],
-   (chunk) => {
-  streamingContent += chunk;
+      cleanHistory.length
+        ? cleanHistory
+        : [{ role: "user", content: userText }],
 
-  if (streamingBubble.classList.contains("coari-thinking")) {
-    streamingBubble.classList.remove("coari-thinking");
-  }
+      (chunk) => {
+        streamingContent += chunk;
 
-  const formatted = renderCoariMarkdown(streamingContent);
+        if (streamingBubble.classList.contains("coari-thinking")) {
+          streamingBubble.classList.remove("coari-thinking");
+        }
 
-  if (formatted !== null) {
-    streamingBubble.innerHTML = formatted;
-    addCoariCodeButtons(streamingBubble);
-  } else {
-    streamingBubble.textContent = streamingContent;
-  }
+        const formatted = renderCoariMarkdown(streamingContent);
 
-  updateScrollDownButton();
-}
-);
+        if (formatted !== null) {
+          streamingBubble.innerHTML = formatted;
+          addCoariCodeButtons(streamingBubble);
+        } else {
+          streamingBubble.textContent = streamingContent;
+        }
+
+        updateScrollDownButton();
+      },
+
+      (metadata) => {
+        groundingData = metadata;
+      },
+
+      true
+    );
 
     streamingBubble.remove();
     streamingBubble = null;
 
-   addChatMessage("assistant", answer, false, false);
+    const answerToSave = groundingData
+      ? packGroundingAnswer(answer, groundingData)
+      : answer;
 
-    const assistantSaved = await saveChatMessage(
-  activeConversationId,
-  "assistant",
-  answer
-);
+    addChatMessage("assistant", answerToSave, false, false);
+
+    await saveChatMessage(
+      activeConversationId,
+      "assistant",
+      answerToSave
+    );
+
     await loadConversations();
 
   } catch (error) {
@@ -1192,6 +1398,7 @@ scrollChatToMessageTop(streamingBubble);
     input.focus();
   }
 });
+
 
 /* =========================================
    16. PROJECTS DATABASE
