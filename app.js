@@ -691,13 +691,24 @@ function addChatMessage(
    8. COPY TEXT
 ========================================= */
 
+
 async function copyText(text) {
   try {
-    await navigator.clipboard.writeText(String(text));
+    const cleanText = String(text)
+      .replace(/\*\*(.*?)\*\*/gs, "$1")
+      .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
+      .replace(/~~(.*?)~~/gs, "$1");
+
+    await navigator.clipboard.writeText(cleanText);
     alert("Teks berjaya disalin.");
   } catch (error) {
+    const cleanText = String(text)
+      .replace(/\*\*(.*?)\*\*/gs, "$1")
+      .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
+      .replace(/~~(.*?)~~/gs, "$1");
+
     const temporary = document.createElement("textarea");
-    temporary.value = String(text);
+    temporary.value = cleanText;
     document.body.appendChild(temporary);
     temporary.select();
     document.execCommand("copy");
@@ -705,6 +716,7 @@ async function copyText(text) {
     alert("Teks berjaya disalin.");
   }
 }
+
 
 /* =========================================
    9. READ ALOUD
