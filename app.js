@@ -631,19 +631,19 @@ function addChatMessage(
       "button, .message-actions, .message-time"
     ).forEach(element => element.remove());
 
-    const plainText = copyContent.innerText || copyContent.textContent || "";
     const html = copyContent.innerHTML;
+    const plainText = copyContent.innerText || copyContent.textContent || "";
 
     try {
-      const item = new ClipboardItem({
+      const clipboardItem = new ClipboardItem({
         "text/html": new Blob([html], { type: "text/html" }),
         "text/plain": new Blob([plainText.trim()], { type: "text/plain" })
       });
 
-      await navigator.clipboard.write([item]);
+      await navigator.clipboard.write([clipboardItem]);
       alert("Teks berjaya disalin.");
     } catch (error) {
-      copyText(plainText.trim());
+      alert("Salinan gagal. Sila cuba semula.");
     }
   });
 
@@ -702,30 +702,24 @@ function addChatMessage(
    8. COPY TEXT
 ========================================= */
 
-
 async function copyText(text) {
   const plainText = String(text);
 
   try {
-    const html = `<div>${plainText
-      .split("\n")
-      .map(line => `<p>${line || "&nbsp;"}</p>`)
-      .join("")}</div>`;
-
-    const clipboardItem = new ClipboardItem({
-      "text/html": new Blob([html], { type: "text/html" }),
-      "text/plain": new Blob([plainText], { type: "text/plain" })
-    });
-
-    await navigator.clipboard.write([clipboardItem]);
+    await navigator.clipboard.writeText(plainText);
     alert("Teks berjaya disalin.");
   } catch (error) {
-    try {
-      await navigator.clipboard.writeText(plainText);
-      alert("Teks berjaya disalin.");
-    } catch (fallbackError) {
-      alert("Tidak berjaya menyalin teks.");
-    }
+    const temporary = document.createElement("textarea");
+    temporary.value = plainText;
+    document.body.appendChild(temporary);
+    temporary.select();
+
+    const success = document.execCommand("copy");
+    temporary.remove();
+
+    alert(success
+      ? "Teks berjaya disalin."
+      : "Tidak berjaya menyalin teks.");
   }
 }
 
