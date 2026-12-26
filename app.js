@@ -624,17 +624,28 @@ function addChatMessage(
     `;
 
     actions.querySelector('[data-action="copy"]')
-      .addEventListener("click", () => {
-        const copyContent = bubble.cloneNode(true);
+  .addEventListener("click", async () => {
+    const copyContent = bubble.cloneNode(true);
 
-        copyContent.querySelectorAll(
-          "button, .message-actions, .message-time"
-        ).forEach(element => element.remove());
+    copyContent.querySelectorAll(
+      "button, .message-actions, .message-time"
+    ).forEach(element => element.remove());
 
-        const plainText = copyContent.innerText || copyContent.textContent || "";
+    const plainText = copyContent.innerText || copyContent.textContent || "";
+    const html = copyContent.innerHTML;
 
-        copyText(plainText.trim());
+    try {
+      const item = new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([plainText.trim()], { type: "text/plain" })
       });
+
+      await navigator.clipboard.write([item]);
+      alert("Teks berjaya disalin.");
+    } catch (error) {
+      copyText(plainText.trim());
+    }
+  });
 
     const likeBtn = actions.querySelector('[data-action="like"]');
     const dislikeBtn = actions.querySelector('[data-action="dislike"]');
@@ -693,25 +704,31 @@ function addChatMessage(
 
 
 async function copyText(text) {
-  const cleanText = String(text)
-    .replace(/^(#{1,6})\s+/gm, "")
-    .replace(/\*\*(.*?)\*\*/gs, "$1")
-    .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
-    .replace(/~~(.*?)~~/gs, "$1");
+  const plainText = String(text);
 
   try {
-    await navigator.clipboard.writeText(cleanText);
+    const html = `<div>${plainText
+      .split("\n")
+      .map(line => `<p>${line || "&nbsp;"}</p>`)
+      .join("")}</div>`;
+
+    const clipboardItem = new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" }),
+      "text/plain": new Blob([plainText], { type: "text/plain" })
+    });
+
+    await navigator.clipboard.write([clipboardItem]);
     alert("Teks berjaya disalin.");
   } catch (error) {
-    const temporary = document.createElement("textarea");
-    temporary.value = cleanText;
-    document.body.appendChild(temporary);
-    temporary.select();
-    document.execCommand("copy");
-    temporary.remove();
-    alert("Teks berjaya disalin.");
+    try {
+      await navigator.clipboard.writeText(plainText);
+      alert("Teks berjaya disalin.");
+    } catch (fallbackError) {
+      alert("Tidak berjaya menyalin teks.");
+    }
   }
 }
+
 
 /* =========================================
    9. READ ALOUD
