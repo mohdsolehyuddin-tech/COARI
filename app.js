@@ -511,6 +511,7 @@ function addCoariCodeButtons(container) {
 
 /* COARI — ADD CHAT MESSAGE */
 
+
 function addChatMessage(
   role,
   content,
@@ -554,7 +555,6 @@ function addChatMessage(
 
   chatLog.appendChild(bubble);
 
-  // MASA DAN TARIKH KECIL
   const messageTime = document.createElement("div");
   messageTime.className = "message-time";
   messageTime.textContent = formatChatTimestamp(createdAt || new Date());
@@ -625,7 +625,15 @@ function addChatMessage(
 
     actions.querySelector('[data-action="copy"]')
       .addEventListener("click", () => {
-        copyText(displayContent);
+        const copyContent = bubble.cloneNode(true);
+
+        copyContent.querySelectorAll(
+          "button, .message-actions, .message-time"
+        ).forEach(element => element.remove());
+
+        const plainText = copyContent.innerText || copyContent.textContent || "";
+
+        copyText(plainText.trim());
       });
 
     const likeBtn = actions.querySelector('[data-action="like"]');
@@ -648,19 +656,21 @@ function addChatMessage(
 
     actions.querySelector('[data-action="share"]')
       .addEventListener("click", async () => {
+        const shareContent = bubble.innerText || bubble.textContent || "";
+
         if (navigator.share) {
           try {
             await navigator.share({
               title: "COARI",
-              text: displayContent
+              text: shareContent.trim()
             });
           } catch (error) {
             if (error.name !== "AbortError") {
-              copyText(displayContent);
+              copyText(shareContent.trim());
             }
           }
         } else {
-          copyText(displayContent);
+          copyText(shareContent.trim());
         }
       });
 
@@ -676,36 +686,6 @@ function addChatMessage(
   return bubble;
 }
 
-/* COARI — RESTORE CONVERSATION HISTORY */
-
-function renderConversationMessages(messages) {
-  const chatLog = $("chatLog");
-  if (!chatLog) return;
-
-  chatLog.innerHTML = "";
-
-  if (!messages || messages.length === 0) {
-    chatLog.innerHTML = `
-      <div class="welcome-message">
-        <h2>Hai! Saya COARI AI.</h2>
-        <p>Apa yang ingin anda hasilkan hari ini?</p>
-      </div>
-    `;
-    return;
-  }
-
-  messages.forEach((message) => {
-    addChatMessage(
-      message.role,
-      message.content,
-      false,
-      false,
-      message.created_at
-    );
-  });
-
-  scrollChatToBottom();
-}
 
 /* =========================================
    8. COPY TEXT
