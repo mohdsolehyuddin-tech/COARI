@@ -618,8 +618,7 @@ function addChatMessage(
       </button>
     `;
 
-    
-actions.querySelector('[data-action="copy"]')
+  actions.querySelector('[data-action="copy"]')
   .addEventListener("click", async () => {
     const copyContent = bubble.cloneNode(true);
 
@@ -627,59 +626,38 @@ actions.querySelector('[data-action="copy"]')
       "button, .message-actions, .message-time"
     ).forEach(element => element.remove());
 
-    function convertToWhatsAppBold(node) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        return node.textContent;
-      }
-
-      if (node.nodeType !== Node.ELEMENT_NODE) {
-        return "";
-      }
-
-      const tag = node.tagName.toLowerCase();
-
-      const content = Array.from(node.childNodes)
-        .map(convertToWhatsAppBold)
-        .join("");
-
-      if (
-        ["strong", "b", "h1", "h2", "h3", "h4", "h5", "h6"]
-          .includes(tag)
-      ) {
-        return `*${content.trim()}*`;
-      }
-
-      if (tag === "li") {
-        return "• " + content.trim() + "\n";
-      }
-
-      if (tag === "p" || tag === "div" || tag === "blockquote") {
-        return content + "\n\n";
-      }
-
-      if (tag === "br") {
-        return "\n";
-      }
-
-      return content;
-    }
-
-    const plainText = copyContent.innerText ||
+    const htmlContent = copyContent.innerHTML;
+    const textContent = copyContent.innerText ||
       copyContent.textContent || "";
 
-    const whatsappText = Array.from(copyContent.childNodes)
-      .map(convertToWhatsAppBold)
-      .join("")
-      .trim();
-
     try {
-      await navigator.clipboard.writeText(whatsappText);
+      if (navigator.clipboard.write && window.ClipboardItem) {
+        const clipboardItem = new ClipboardItem({
+          "text/html": new Blob(
+            [htmlContent],
+            { type: "text/html" }
+          ),
+          "text/plain": new Blob(
+            [textContent],
+            { type: "text/plain" }
+          )
+        });
+
+        await navigator.clipboard.write([clipboardItem]);
+      } else {
+        await navigator.clipboard.writeText(textContent);
+      }
+
       alert("Teks berjaya disalin.");
     } catch (error) {
-      alert("Salinan gagal. Sila cuba semula.");
+      try {
+        await navigator.clipboard.writeText(textContent);
+        alert("Teks disalin dalam format biasa.");
+      } catch {
+        alert("Salinan gagal. Sila cuba semula.");
+      }
     }
   });
-
 
     const likeBtn = actions.querySelector('[data-action="like"]');
     const dislikeBtn = actions.querySelector('[data-action="dislike"]');
