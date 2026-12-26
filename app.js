@@ -412,7 +412,7 @@ function addChatMessage(role, content, save = false, autoScroll = true, createdA
   messageTime.style.opacity = "0.65";
   messageTime.style.lineHeight = "1.4";
   messageTime.style.marginTop = "3px";
-  messageTime.style.marginBottom = "6px";
+  messageTime.style.marginBottom = "0px";
   messageTime.style.padding = "0 4px";
   messageTime.style.alignSelf = role === "user" ? "flex-end" : "flex-start";
   messageTime.style.textAlign = role === "user" ? "right" : "left";
@@ -422,6 +422,13 @@ function addChatMessage(role, content, save = false, autoScroll = true, createdA
   if (role !== "user") {
     const actions = document.createElement("div");
     actions.className = "message-actions";
+     actions.className = "message-actions";
+
+actions.style.setProperty("margin-top", "0px", "important");
+actions.style.setProperty("padding-top", "0px", "important");
+actions.style.display = "flex";
+actions.style.alignItems = "center";
+actions.style.gap = "10px";
 
     const coariGradientId = "coari-gradient-" + Math.random().toString(36).slice(2);
 
